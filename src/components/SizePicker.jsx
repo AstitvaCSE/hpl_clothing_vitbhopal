@@ -1,13 +1,7 @@
 import { motion } from 'framer-motion';
 
 /**
- * SizePicker — toggle group for garment sizes.
- * Greys out out-of-stock sizes.
- *
- * @param {object} props
- * @param {{ size: string, stock_qty: number }[]} props.variants
- * @param {string} props.selected — currently selected size
- * @param {function} props.onSelect — callback(size)
+ * SizePicker — crisp minimal size toggle grid.
  */
 export default function SizePicker({ variants = [], selected, onSelect }) {
   if (!variants.length) return null;
@@ -21,20 +15,17 @@ export default function SizePicker({ variants = [], selected, onSelect }) {
         return (
           <motion.button
             key={v.size}
-            className={`
-              relative w-12 h-12 rounded-lg text-sm font-semibold
-              border transition-colors duration-200
-              focus-visible:outline-2 focus-visible:outline-gold focus-visible:outline-offset-2
-              ${isSelected
-                ? 'bg-gold text-bg border-gold'
+            type="button"
+            className={`min-w-[46px] h-11 px-3 text-xs font-medium tracking-wider border transition-colors duration-200 ${
+              isSelected
+                ? 'bg-[#111111] text-white border-[#111111]'
                 : inStock
-                  ? 'bg-bg-elevated text-text-primary border-white/10 hover:border-gold/40'
-                  : 'bg-bg-elevated text-text-muted/30 border-white/5 cursor-not-allowed line-through'
-              }
-            `}
+                  ? 'bg-white text-[#111111] border-[#e5e4df] hover:border-[#111111]'
+                  : 'bg-[#f2f1ec] text-[#8a8a84]/50 border-[#e5e4df] cursor-not-allowed line-through'
+            }`}
             disabled={!inStock}
             onClick={() => onSelect(v.size)}
-            whileTap={inStock ? { scale: 0.93 } : {}}
+            whileTap={inStock ? { scale: 0.96 } : {}}
             role="radio"
             aria-checked={isSelected}
             aria-label={`Size ${v.size}${!inStock ? ', out of stock' : ''}`}
