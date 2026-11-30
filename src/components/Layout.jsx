@@ -4,9 +4,10 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Navbar from './Navbar';
 import Footer from './Footer';
 import CartDrawer from './CartDrawer';
+import CustomCursor from './CustomCursor';
 
 /**
- * Layout — wraps all pages with sticky minimal Navbar, Footer, CartDrawer, and smooth route transitions.
+ * Layout — wraps all pages with sticky minimal Navbar, Footer, CartDrawer, CustomCursor, and smooth route transitions.
  */
 export default function Layout() {
   const location = useLocation();
@@ -17,6 +18,7 @@ export default function Layout() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#faf9f6] text-[#111111]">
+      <CustomCursor />
       <Navbar />
 
       <AnimatePresence mode="wait">

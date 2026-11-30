@@ -9,6 +9,7 @@ import ProductCard from '@/components/ProductCard';
 import SectionReveal from '@/components/SectionReveal';
 import JerseyStylePicker from '@/components/JerseyStylePicker';
 import SizePicker from '@/components/SizePicker';
+import MagneticButton from '@/components/MagneticButton';
 import QuickViewModal from '@/components/QuickViewModal';
 import PaymentModal from '@/components/PaymentModal';
 
@@ -164,13 +165,14 @@ function TeamSpotlightHero({ product, onBuyNow, onBackToAll }) {
           </div>
 
           <div className="pt-4 border-t border-[#e5e4df] flex flex-col sm:flex-row gap-3">
-            <button
+            <MagneticButton
               type="button"
+              variant="primary"
               onClick={() => addItem(product, selectedStyleObj, selectedSize, 1, true)}
-              className="flex-1 py-4 bg-[#111111] text-white text-xs uppercase tracking-[0.18em] font-medium hover:bg-[#2c2c2a] transition-colors"
+              className="flex-1 py-4"
             >
               Add to Bag · {formatPrice(product.price)}
-            </button>
+            </MagneticButton>
             <button
               type="button"
               onClick={() => onBuyNow(product, selectedStyleObj, selectedSize)}
@@ -432,16 +434,21 @@ export default function Shop() {
 
         {/* Product Grid */}
         {!loading && filteredProducts.length > 0 && (!teamFilter || viewMode === 'grid') && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-6 gap-y-10">
-            {filteredProducts.map((product, i) => (
-              <ProductCard
-                key={product.id}
-                product={product}
-                index={i}
-                onQuickView={setQuickViewProduct}
-              />
-            ))}
-          </div>
+          <motion.div
+            layout
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-6 gap-y-10"
+          >
+            <AnimatePresence mode="popLayout">
+              {filteredProducts.map((product, i) => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  index={i}
+                  onQuickView={setQuickViewProduct}
+                />
+              ))}
+            </AnimatePresence>
+          </motion.div>
         )}
 
         {/* Style Guide */}

@@ -8,6 +8,7 @@ import { useCartStore } from '@/store/cartStore';
 import ImageGallery from '@/components/ImageGallery';
 import SizePicker from '@/components/SizePicker';
 import JerseyStylePicker from '@/components/JerseyStylePicker';
+import MagneticButton from '@/components/MagneticButton';
 import PaymentModal from '@/components/PaymentModal';
 import QuickViewModal from '@/components/QuickViewModal';
 import ProductCard from '@/components/ProductCard';
@@ -189,19 +190,20 @@ export default function ProductPage() {
             {/* Actions */}
             <div className="space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <button
+                <MagneticButton
                   type="button"
+                  variant="primary"
                   onClick={handleAddToBag}
                   disabled={!canBuy}
                   id="product-add-to-bag"
-                  className="w-full py-4 bg-[#111111] text-white text-xs uppercase tracking-[0.18em] font-medium hover:bg-[#2c2c2a] transition-colors disabled:opacity-40"
+                  className="w-full py-4"
                 >
                   {!selectedSize
                     ? 'Select a Size'
                     : selectedVariant?.stock_qty === 0
                       ? 'Out of Stock'
                       : `Add to Bag · ${formatPrice(product.price)}`}
-                </button>
+                </MagneticButton>
                 <button
                   type="button"
                   onClick={handleBuyNow}

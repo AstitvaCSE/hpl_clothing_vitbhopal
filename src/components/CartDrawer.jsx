@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useCartStore } from '@/store/cartStore';
 import { formatPrice } from '@/data/mockData';
 import PaymentModal from './PaymentModal';
+import MagneticButton from './MagneticButton';
 
 /**
  * Slide-over editorial shopping bag drawer.
@@ -117,8 +118,17 @@ export default function CartDrawer() {
                   </div>
                 ) : (
                   <div className="divide-y divide-[#e5e4df]">
+                    <AnimatePresence mode="popLayout" initial={false}>
                     {items.map((item) => (
-                      <div key={item.key} className="py-5 first:pt-0 flex gap-4">
+                      <motion.div
+                        key={item.key}
+                        layout
+                        initial={{ opacity: 0, x: 18 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0, x: 24, height: 0, paddingTop: 0, paddingBottom: 0 }}
+                        transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+                        className="py-5 first:pt-0 flex gap-4 overflow-hidden"
+                      >
                         <Link
                           to={`/products/${item.slug}`}
                           onClick={closeCart}
@@ -195,8 +205,9 @@ export default function CartDrawer() {
                             </button>
                           </div>
                         </div>
-                      </div>
+                      </motion.div>
                     ))}
+                    </AnimatePresence>
                   </div>
                 )}
               </div>
@@ -220,13 +231,14 @@ export default function CartDrawer() {
                   </p>
 
                   <div className="space-y-2">
-                    <button
+                    <MagneticButton
                       type="button"
+                      variant="primary"
                       onClick={handleCheckout}
-                      className="w-full py-3.5 bg-[#111111] text-white text-xs uppercase tracking-[0.18em] font-medium hover:bg-[#2c2c2a] transition-colors active:scale-[0.99]"
+                      className="w-full py-3.5"
                     >
                       Proceed to Checkout · {formatPrice(totalPaise)}
-                    </button>
+                    </MagneticButton>
                     <button
                       type="button"
                       onClick={clearCart}

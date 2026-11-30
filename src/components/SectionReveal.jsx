@@ -2,7 +2,7 @@ import { motion } from 'framer-motion';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 
 /**
- * SectionReveal — Wraps children in a fade+slide-up animation on scroll into view.
+ * SectionReveal — Smooth scroll-reveal animation with exponential editorial easing.
  */
 export default function SectionReveal({
   children,
@@ -13,10 +13,10 @@ export default function SectionReveal({
   const prefersReduced = useReducedMotion();
 
   const offsets = {
-    up: { y: 40 },
-    down: { y: -40 },
-    left: { x: 40 },
-    right: { x: -40 },
+    up: { y: 26 },
+    down: { y: -26 },
+    left: { x: 26 },
+    right: { x: -26 },
   };
 
   if (prefersReduced) {
@@ -25,8 +25,8 @@ export default function SectionReveal({
         className={className}
         initial={{ opacity: 0 }}
         whileInView={{ opacity: 1 }}
-        viewport={{ once: true, margin: '-50px' }}
-        transition={{ duration: 0.3 }}
+        viewport={{ once: true, amount: 0.1 }}
+        transition={{ duration: 0.25 }}
       >
         {children}
       </motion.div>
@@ -38,9 +38,9 @@ export default function SectionReveal({
       className={className}
       initial={{ opacity: 0, ...offsets[direction] }}
       whileInView={{ opacity: 1, x: 0, y: 0 }}
-      viewport={{ once: true, margin: '-80px' }}
+      viewport={{ once: true, amount: 0.12 }}
       transition={{
-        duration: 0.7,
+        duration: 0.65,
         delay,
         ease: [0.16, 1, 0.3, 1],
       }}

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, lazy, Suspense } from 'react';
 import { motion } from 'framer-motion';
 import { Link, useNavigate } from 'react-router-dom';
 import { useProducts } from '@/hooks/useProducts';
@@ -7,8 +7,11 @@ import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { JERSEY_STYLES } from '@/data/mockData';
 import ProductCard from '@/components/ProductCard';
 import SectionReveal from '@/components/SectionReveal';
+import MagneticButton from '@/components/MagneticButton';
 import QuickViewModal from '@/components/QuickViewModal';
 import PaymentModal from '@/components/PaymentModal';
+
+const HeroFabric3D = lazy(() => import('@/components/HeroFabric3D'));
 
 export default function Home() {
   const navigate = useNavigate();
@@ -39,7 +42,22 @@ export default function Home() {
     <div>
       {/* ====== FULL-BLEED EDITORIAL HERO ====== */}
       <section className="relative border-b border-[#e5e4df] bg-[#faf9f6] overflow-hidden">
-        <div className="container-hpl py-10 sm:py-16 lg:py-20">
+        {/* Interactive 3D Flowing Fabric Canvas */}
+        <Suspense fallback={null}>
+          <HeroFabric3D />
+        </Suspense>
+
+        {/* Subtle editorial readability scrim over left text zone */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 pointer-events-none z-[1]"
+          style={{
+            background:
+              'radial-gradient(ellipse 68% 85% at 24% 48%, rgba(250, 249, 246, 0.92) 20%, rgba(250, 249, 246, 0.45) 68%, rgba(250, 249, 246, 0.05) 100%)',
+          }}
+        />
+
+        <div className="container-hpl relative z-10 py-10 sm:py-16 lg:py-20">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center min-h-[72vh]">
             {/* Left: Editorial Copy + Single High-Contrast CTA */}
             <div className="lg:col-span-6 space-y-6 lg:pr-6">
@@ -79,17 +97,16 @@ export default function Home() {
                 transition={{ duration: 0.65, delay: 0.24, ease: [0.16, 1, 0.3, 1] }}
                 className="pt-2"
               >
-                <button
-                  type="button"
+                <MagneticButton
                   id="hero-shop-cta"
+                  variant="primary"
                   onClick={() => navigate('/shop')}
-                  className="inline-flex items-center gap-3 px-8 py-4 bg-[#111111] text-white text-xs uppercase tracking-[0.2em] font-medium hover:bg-[#2c2c2a] transition-colors active:scale-[0.99]"
                 >
                   <span>Explore Collection</span>
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
                     <path d="M5 12h14M12 5l7 7-7 7" />
                   </svg>
-                </button>
+                </MagneticButton>
               </motion.div>
 
               {/* Editorial Specs Strip */}
@@ -123,6 +140,7 @@ export default function Home() {
             >
               <Link
                 to="/products/arkavati-lions-jersey"
+                data-cursor="product"
                 className="col-span-8 aspect-[3/4] bg-[#f2f1ec] border border-[#e5e4df] overflow-hidden group relative"
               >
                 <img
@@ -138,6 +156,7 @@ export default function Home() {
               <div className="col-span-4 flex flex-col gap-3 sm:gap-4">
                 <Link
                   to="/products/kabini-lynx-jersey"
+                  data-cursor="product"
                   className="flex-1 aspect-[3/4] bg-[#f2f1ec] border border-[#e5e4df] overflow-hidden group relative"
                 >
                   <img
@@ -148,6 +167,7 @@ export default function Home() {
                 </Link>
                 <Link
                   to="/products/orsang-leopards-jersey"
+                  data-cursor="product"
                   className="flex-1 aspect-[3/4] bg-[#f2f1ec] border border-[#e5e4df] overflow-hidden group relative"
                 >
                   <img

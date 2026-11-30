@@ -5,6 +5,7 @@ import { JERSEY_STYLES, formatPrice } from '@/data/mockData';
 import { useCartStore } from '@/store/cartStore';
 import JerseyStylePicker from './JerseyStylePicker';
 import SizePicker from './SizePicker';
+import MagneticButton from './MagneticButton';
 
 /**
  * Minimal Editorial Quick-View Modal for fast cut/size selection, Add to Bag, or Direct Checkout.
@@ -186,13 +187,14 @@ export default function QuickViewModal({ product, isOpen, onClose, onProceedToPa
                 {/* Actions */}
                 <div className="pt-2 space-y-2.5">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <button
+                    <MagneticButton
                       type="button"
+                      variant="primary"
                       onClick={handleAddToBag}
-                      className="w-full py-3.5 bg-[#111111] text-white text-xs uppercase tracking-[0.16em] font-medium hover:bg-[#2c2c2a] transition-colors"
+                      className="w-full py-3.5"
                     >
                       Add to Bag · {formatPrice(product.price)}
-                    </button>
+                    </MagneticButton>
                     <button
                       type="button"
                       onClick={handleDirectBuy}
