@@ -10,6 +10,7 @@ import SectionReveal from '@/components/SectionReveal';
 import JerseyStylePicker from '@/components/JerseyStylePicker';
 import SizePicker from '@/components/SizePicker';
 import MagneticButton from '@/components/MagneticButton';
+import { EditorialHeading, ParallaxBlock } from '@/components/MotionPrimitives';
 import QuickViewModal from '@/components/QuickViewModal';
 import PaymentModal from '@/components/PaymentModal';
 
@@ -258,11 +259,13 @@ export default function Shop() {
         <SectionReveal>
           <div className="max-w-2xl mb-10">
             <p className="text-[10px] uppercase tracking-[0.22em] text-[#8a8a84] mb-2">
-              Season 03 Archive · VIT Bhopal
+              Official Archive · VIT Bhopal
             </p>
-            <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight text-[#111111] mb-3">
-              Official League Kits
-            </h1>
+            <EditorialHeading>
+              <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight text-[#111111] mb-3">
+                Official League Kits
+              </h1>
+            </EditorialHeading>
             <p className="text-sm text-[#52524e] leading-relaxed">
               Seven houses, three athletic cuts, flat ₹400. Delivered directly to your VIT Bhopal hostel room within 7–10 days.
             </p>
@@ -452,15 +455,17 @@ export default function Shop() {
         )}
 
         {/* Style Guide */}
-        <SectionReveal className="mt-20 pt-14 border-t border-[#e5e4df]">
+        <ParallaxBlock offsetY={22} scaleRange={[0.98, 1]} className="mt-20 pt-14 border-t border-[#e5e4df]">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
             <div>
               <p className="text-[10px] uppercase tracking-[0.2em] text-[#8a8a84] mb-2">
                 Silhouettes
               </p>
-              <h2 className="text-2xl sm:text-3xl font-semibold text-[#111111]">
-                Three Ways to Wear Your Team
-              </h2>
+              <EditorialHeading>
+                <h2 className="text-2xl sm:text-3xl font-semibold text-[#111111]">
+                  Three Ways to Wear Your Team
+                </h2>
+              </EditorialHeading>
             </div>
             <span className="text-xs text-[#52524e]">
               All cuts available across sizes S to 3XL
@@ -471,7 +476,7 @@ export default function Shop() {
             {JERSEY_STYLES.map((style) => (
               <div
                 key={style.id}
-                className="p-6 bg-white border border-[#e5e4df] flex flex-col justify-between"
+                className="p-6 bg-white/90 backdrop-blur-xs border border-[#e5e4df] flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between mb-4">
@@ -494,7 +499,7 @@ export default function Shop() {
               </div>
             ))}
           </div>
-        </SectionReveal>
+        </ParallaxBlock>
 
         {/* Quick View Modal */}
         <QuickViewModal

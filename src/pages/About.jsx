@@ -46,13 +46,13 @@ export default function About() {
 
         {/* The 7 Teams */}
         <SectionReveal delay={0.14}>
-          <div className="bg-white border border-[#e5e4df] p-7 sm:p-10 mb-14">
+          <div className="bg-white/90 backdrop-blur-xs border border-[#e5e4df] p-7 sm:p-10 mb-14">
             <div className="flex items-center justify-between pb-6 mb-6 border-b border-[#e5e4df]">
               <h2 className="text-xl sm:text-2xl font-semibold text-[#111111]">
                 The 7 Houses
               </h2>
               <span className="text-[10px] uppercase tracking-[0.18em] text-[#8a8a84]">
-                Season 03 Roster
+                Official House Roster
               </span>
             </div>
 

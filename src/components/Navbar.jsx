@@ -145,7 +145,11 @@ export default function Navbar() {
               <span className="text-[11px] uppercase tracking-[0.14em] font-medium hidden sm:inline">
                 Bag
               </span>
-              <span
+              <motion.span
+                key={totalCount}
+                initial={{ scale: 0.72 }}
+                animate={{ scale: 1 }}
+                transition={{ type: 'spring', stiffness: 480, damping: 20 }}
                 className={`min-w-[18px] h-[18px] px-1 inline-flex items-center justify-center text-[10px] font-semibold transition-colors ${
                   totalCount > 0
                     ? 'bg-[#111111] text-white'
@@ -153,7 +157,7 @@ export default function Navbar() {
                 }`}
               >
                 {totalCount}
-              </span>
+              </motion.span>
             </button>
 
             {/* Mobile hamburger */}
@@ -279,7 +283,7 @@ export default function Navbar() {
                   <span>↗</span>
                 </a>
                 <p className="text-[10px] uppercase tracking-[0.16em] text-[#8a8a84] text-center">
-                  VIT Bhopal · Season 03
+                  VIT Bhopal · Official Store
                 </p>
               </div>
             </motion.div>

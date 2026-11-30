@@ -145,7 +145,7 @@ export default function QuickViewModal({ product, isOpen, onClose, onProceedToPa
 
                 <div className="flex items-center justify-between px-1 text-xs">
                   <span className="text-[#8a8a84] uppercase tracking-[0.14em] text-[10px]">
-                    Flat Season Price
+                    Official Flat Price
                   </span>
                   <span className="text-base font-semibold text-[#111111]">
                     {formatPrice(product.price)}

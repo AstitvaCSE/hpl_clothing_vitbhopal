@@ -1,5 +1,5 @@
-import { useState, lazy, Suspense } from 'react';
-import { motion } from 'framer-motion';
+import { useState, useRef } from 'react';
+import { motion, useScroll, useTransform } from 'framer-motion';
 import { Link, useNavigate } from 'react-router-dom';
 import { useProducts } from '@/hooks/useProducts';
 import { useTeams } from '@/hooks/useTeams';
@@ -8,16 +8,35 @@ import { JERSEY_STYLES } from '@/data/mockData';
 import ProductCard from '@/components/ProductCard';
 import SectionReveal from '@/components/SectionReveal';
 import MagneticButton from '@/components/MagneticButton';
+import { ParallaxBlock, EditorialHeading } from '@/components/MotionPrimitives';
 import QuickViewModal from '@/components/QuickViewModal';
 import PaymentModal from '@/components/PaymentModal';
-
-const HeroFabric3D = lazy(() => import('@/components/HeroFabric3D'));
 
 export default function Home() {
   const navigate = useNavigate();
   const prefersReduced = useReducedMotion();
   const { products } = useProducts();
   const { teams } = useTeams();
+
+  const heroRef = useRef(null);
+  const statementRef = useRef(null);
+
+  const { scrollYProgress: heroScroll } = useScroll({
+    target: heroRef,
+    offset: ['start start', 'end start'],
+  });
+
+  const heroCopyY = useTransform(heroScroll, [0, 1], [0, -48]);
+  const heroCopyOpacity = useTransform(heroScroll, [0, 0.85], [1, 0.25]);
+  const heroMainImgY = useTransform(heroScroll, [0, 1], [0, -34]);
+  const heroSideColY = useTransform(heroScroll, [0, 1], [0, 34]);
+
+  const { scrollYProgress: statementScroll } = useScroll({
+    target: statementRef,
+    offset: ['start end', 'end start'],
+  });
+  const statementScale = useTransform(statementScroll, [0, 0.5, 1], [0.93, 1, 0.96]);
+  const statementX = useTransform(statementScroll, [0, 1], [28, -28]);
 
   const [quickViewProduct, setQuickViewProduct] = useState(null);
   const [paymentModalState, setPaymentModalState] = useState({
@@ -41,26 +60,27 @@ export default function Home() {
   return (
     <div>
       {/* ====== FULL-BLEED EDITORIAL HERO ====== */}
-      <section className="relative border-b border-[#e5e4df] bg-[#faf9f6] overflow-hidden">
-        {/* Interactive 3D Flowing Fabric Canvas */}
-        <Suspense fallback={null}>
-          <HeroFabric3D />
-        </Suspense>
-
-        {/* Subtle editorial readability scrim over left text zone */}
+      <section
+        ref={heroRef}
+        className="relative border-b border-[#e5e4df] overflow-hidden"
+      >
+        {/* Subtle readability wash over fixed 3D canvas */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 pointer-events-none z-[1]"
+          className="absolute inset-0 pointer-events-none"
           style={{
             background:
-              'radial-gradient(ellipse 68% 85% at 24% 48%, rgba(250, 249, 246, 0.92) 20%, rgba(250, 249, 246, 0.45) 68%, rgba(250, 249, 246, 0.05) 100%)',
+              'radial-gradient(ellipse 68% 85% at 24% 48%, rgba(250, 249, 246, 0.9) 22%, rgba(250, 249, 246, 0.42) 68%, rgba(250, 249, 246, 0.05) 100%)',
           }}
         />
 
         <div className="container-hpl relative z-10 py-10 sm:py-16 lg:py-20">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center min-h-[72vh]">
             {/* Left: Editorial Copy + Single High-Contrast CTA */}
-            <div className="lg:col-span-6 space-y-6 lg:pr-6">
+            <motion.div
+              style={prefersReduced ? {} : { y: heroCopyY, opacity: heroCopyOpacity }}
+              className="lg:col-span-6 space-y-6 lg:pr-6 will-change-transform"
+            >
               <motion.div
                 initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -68,13 +88,13 @@ export default function Home() {
                 className="inline-flex items-center gap-2.5 text-[10px] uppercase tracking-[0.22em] text-[#52524e] font-medium"
               >
                 <span className="w-6 h-px bg-[#111111]" />
-                <span>VIT Bhopal · Season 03 Archive</span>
+                <span>VIT Bhopal · Official Archive</span>
               </motion.div>
 
               <motion.h1
-                initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 20 }}
+                initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 22 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.65, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 0.7, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
                 className="text-4xl sm:text-6xl xl:text-7xl font-semibold tracking-[-0.03em] text-[#111111] leading-[1.02]"
               >
                 Wear Your Team.
@@ -129,34 +149,40 @@ export default function Home() {
                   <p className="font-medium text-[#111111] mt-0.5">₹400 · All Sizes</p>
                 </div>
               </motion.div>
-            </div>
+            </motion.div>
 
-            {/* Right: Full-Bleed Editorial Photography Grid */}
+            {/* Right: Parallax Editorial Photography Grid */}
             <motion.div
-              initial={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.98 }}
+              initial={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.8, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
               className="lg:col-span-6 grid grid-cols-12 gap-3 sm:gap-4"
             >
-              <Link
-                to="/products/arkavati-lions-jersey"
-                data-cursor="product"
-                className="col-span-8 aspect-[3/4] bg-[#f2f1ec] border border-[#e5e4df] overflow-hidden group relative"
+              <motion.div
+                style={prefersReduced ? {} : { y: heroMainImgY }}
+                className="col-span-8 will-change-transform"
               >
-                <img
-                  src="/images/jerseys/arkavati-lions.png"
-                  alt="Arkavati Lions Official Kit"
-                  className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                />
-                <div className="absolute bottom-3 left-3 px-3 py-1.5 bg-white/92 backdrop-blur-xs border border-[#e5e4df] text-[10px] uppercase tracking-[0.16em] font-medium text-[#111111]">
-                  01 · Arkavati Lions
-                </div>
-              </Link>
+                <Link
+                  to="/products/arkavati-lions-jersey"
+                  className="block aspect-[3/4] bg-[#f2f1ec] border border-[#e5e4df] overflow-hidden group relative"
+                >
+                  <img
+                    src="/images/jerseys/arkavati-lions.png"
+                    alt="Arkavati Lions Official Kit"
+                    className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                  />
+                  <div className="absolute bottom-3 left-3 px-3 py-1.5 bg-white/92 backdrop-blur-xs border border-[#e5e4df] text-[10px] uppercase tracking-[0.16em] font-medium text-[#111111]">
+                    01 · Arkavati Lions
+                  </div>
+                </Link>
+              </motion.div>
 
-              <div className="col-span-4 flex flex-col gap-3 sm:gap-4">
+              <motion.div
+                style={prefersReduced ? {} : { y: heroSideColY }}
+                className="col-span-4 flex flex-col gap-3 sm:gap-4 will-change-transform"
+              >
                 <Link
                   to="/products/kabini-lynx-jersey"
-                  data-cursor="product"
                   className="flex-1 aspect-[3/4] bg-[#f2f1ec] border border-[#e5e4df] overflow-hidden group relative"
                 >
                   <img
@@ -167,7 +193,6 @@ export default function Home() {
                 </Link>
                 <Link
                   to="/products/orsang-leopards-jersey"
-                  data-cursor="product"
                   className="flex-1 aspect-[3/4] bg-[#f2f1ec] border border-[#e5e4df] overflow-hidden group relative"
                 >
                   <img
@@ -176,36 +201,54 @@ export default function Home() {
                     className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                   />
                 </Link>
-              </div>
+              </motion.div>
             </motion.div>
           </div>
         </div>
+      </section>
+
+      {/* ====== SCROLL-SCRUBBED EDITORIAL STATEMENT BAND ====== */}
+      <section
+        ref={statementRef}
+        className="py-12 sm:py-16 border-b border-[#e5e4df] bg-white/75 backdrop-blur-xs overflow-hidden"
+      >
+        <motion.div
+          style={prefersReduced ? {} : { scale: statementScale, x: statementX }}
+          className="container-hpl flex flex-wrap items-center justify-between gap-4 will-change-transform"
+        >
+          <p className="text-[11px] uppercase tracking-[0.24em] text-[#8a8a84] font-medium">
+            Hostel Premier League · VIT Bhopal
+          </p>
+          <p className="text-lg sm:text-2xl lg:text-3xl font-semibold tracking-tight text-[#111111]">
+            Designed for Matchday. Built for Campus.
+          </p>
+        </motion.div>
       </section>
 
       {/* ====== FEATURED COLLECTION GRID ====== */}
       {featuredProducts.length > 0 && (
         <section className="py-16 sm:py-24">
           <div className="container-hpl">
-            <SectionReveal>
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-8 mb-10 border-b border-[#e5e4df]">
-                <div>
-                  <p className="text-[10px] uppercase tracking-[0.2em] text-[#8a8a84] mb-2">
-                    Official Matchday Kits
-                  </p>
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-8 mb-10 border-b border-[#e5e4df]">
+              <div>
+                <p className="text-[10px] uppercase tracking-[0.2em] text-[#8a8a84] mb-2">
+                  Official Matchday Kits
+                </p>
+                <EditorialHeading>
                   <h2 className="text-2xl sm:text-4xl font-semibold tracking-tight text-[#111111]">
-                    Season 03 Collection
+                    Official Collection
                   </h2>
-                </div>
-
-                <Link
-                  to="/shop"
-                  className="text-xs uppercase tracking-[0.16em] font-medium text-[#111111] hover:underline underline-offset-4 inline-flex items-center gap-2"
-                >
-                  <span>View All Kits</span>
-                  <span>→</span>
-                </Link>
+                </EditorialHeading>
               </div>
-            </SectionReveal>
+
+              <Link
+                to="/shop"
+                className="text-xs uppercase tracking-[0.16em] font-medium text-[#111111] hover:underline underline-offset-4 inline-flex items-center gap-2"
+              >
+                <span>View All Kits</span>
+                <span>→</span>
+              </Link>
+            </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-10">
               {featuredProducts.map((product, i) => (
@@ -222,17 +265,19 @@ export default function Home() {
       )}
 
       {/* ====== SEVEN HOUSES EDITORIAL DIRECTORY ====== */}
-      <section className="py-16 sm:py-20 bg-white border-y border-[#e5e4df]">
+      <section className="py-16 sm:py-24 bg-white/82 backdrop-blur-xs border-y border-[#e5e4df]">
         <div className="container-hpl">
-          <SectionReveal>
+          <ParallaxBlock offsetY={24} scaleRange={[0.98, 1]}>
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
               <div>
                 <p className="text-[10px] uppercase tracking-[0.2em] text-[#8a8a84] mb-2">
                   The League
                 </p>
-                <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#111111]">
-                  Seven Houses. One Identity.
-                </h2>
+                <EditorialHeading>
+                  <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#111111]">
+                    Seven Houses. One Identity.
+                  </h2>
+                </EditorialHeading>
               </div>
               <Link
                 to="/about"
@@ -241,92 +286,94 @@ export default function Home() {
                 Read League Story
               </Link>
             </div>
-          </SectionReveal>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
-            {teams.map((team, idx) => (
-              <SectionReveal key={team.id} delay={idx * 0.04}>
-                <Link
-                  to={`/teams/${team.slug}`}
-                  className="group flex flex-col items-center text-center p-5 bg-[#faf9f6] border border-[#e5e4df] hover:border-[#111111] transition-colors h-full"
-                >
-                  <div className="w-14 h-14 flex items-center justify-center mb-3">
-                    {team.crest_url ? (
-                      <img
-                        src={team.crest_url}
-                        alt={team.name}
-                        className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-108"
-                        loading="lazy"
-                      />
-                    ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+              {teams.map((team, idx) => (
+                <SectionReveal key={team.id} delay={idx * 0.04}>
+                  <Link
+                    to={`/teams/${team.slug}`}
+                    className="group flex flex-col items-center text-center p-5 bg-[#faf9f6]/90 border border-[#e5e4df] hover:border-[#111111] transition-colors h-full"
+                  >
+                    <div className="w-14 h-14 flex items-center justify-center mb-3">
+                      {team.crest_url ? (
+                        <img
+                          src={team.crest_url}
+                          alt={team.name}
+                          className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-108"
+                          loading="lazy"
+                        />
+                      ) : (
+                        <span
+                          className="w-6 h-6 rounded-full"
+                          style={{ backgroundColor: team.color_hex }}
+                        />
+                      )}
+                    </div>
+                    <div className="flex items-center gap-1.5 mt-auto">
                       <span
-                        className="w-6 h-6 rounded-full"
+                        className="w-1.5 h-1.5 rounded-full flex-shrink-0"
                         style={{ backgroundColor: team.color_hex }}
                       />
-                    )}
-                  </div>
-                  <div className="flex items-center gap-1.5 mt-auto">
-                    <span
-                      className="w-1.5 h-1.5 rounded-full flex-shrink-0"
-                      style={{ backgroundColor: team.color_hex }}
-                    />
-                    <span className="text-xs font-medium text-[#111111] group-hover:underline underline-offset-4">
-                      {team.name}
-                    </span>
-                  </div>
-                </Link>
-              </SectionReveal>
-            ))}
-          </div>
+                      <span className="text-xs font-medium text-[#111111] group-hover:underline underline-offset-4">
+                        {team.name}
+                      </span>
+                    </div>
+                  </Link>
+                </SectionReveal>
+              ))}
+            </div>
+          </ParallaxBlock>
         </div>
       </section>
 
       {/* ====== THREE SILHOUETTES SPECIFICATION ====== */}
       <section className="py-16 sm:py-24">
         <div className="container-hpl">
-          <SectionReveal>
+          <ParallaxBlock offsetY={26} scaleRange={[0.98, 1]}>
             <div className="max-w-xl mb-12">
               <p className="text-[10px] uppercase tracking-[0.2em] text-[#8a8a84] mb-2">
                 Tailored Fit
               </p>
-              <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#111111] mb-3">
-                Three Silhouettes. Flat ₹400.
-              </h2>
+              <EditorialHeading>
+                <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#111111] mb-3">
+                  Three Silhouettes. Flat ₹400.
+                </h2>
+              </EditorialHeading>
               <p className="text-sm text-[#52524e] leading-relaxed">
                 Every team kit is produced to order across three athletic collar and sleeve cuts—crafted for matchdays and everyday campus wear.
               </p>
             </div>
-          </SectionReveal>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {JERSEY_STYLES.map((style, i) => (
-              <SectionReveal key={style.id} delay={i * 0.06}>
-                <div className="p-7 bg-white border border-[#e5e4df] flex flex-col justify-between h-full">
-                  <div>
-                    <div className="flex items-center justify-between mb-6">
-                      <span className="text-xs font-mono text-[#8a8a84]">
-                        {style.numberStr}
-                      </span>
-                      <span className="text-[10px] uppercase tracking-[0.16em] px-2.5 py-1 border border-[#e5e4df] text-[#52524e]">
-                        {style.tag}
-                      </span>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {JERSEY_STYLES.map((style, i) => (
+                <SectionReveal key={style.id} delay={i * 0.06}>
+                  <div className="p-7 bg-white/90 backdrop-blur-xs border border-[#e5e4df] hover:border-[#cfcec7] transition-colors flex flex-col justify-between h-full">
+                    <div>
+                      <div className="flex items-center justify-between mb-6">
+                        <span className="text-xs font-mono text-[#8a8a84]">
+                          {style.numberStr}
+                        </span>
+                        <span className="text-[10px] uppercase tracking-[0.16em] px-2.5 py-1 border border-[#e5e4df] text-[#52524e]">
+                          {style.tag}
+                        </span>
+                      </div>
+                      <h3 className="text-lg font-semibold text-[#111111] mb-2">
+                        {style.name}
+                      </h3>
+                      <p className="text-xs text-[#52524e] leading-relaxed mb-6">
+                        {style.description}
+                      </p>
                     </div>
-                    <h3 className="text-lg font-semibold text-[#111111] mb-2">
-                      {style.name}
-                    </h3>
-                    <p className="text-xs text-[#52524e] leading-relaxed mb-6">
-                      {style.description}
-                    </p>
-                  </div>
 
-                  <div className="pt-4 border-t border-[#e5e4df] flex items-center justify-between text-[11px] text-[#8a8a84]">
-                    <span>{style.collar}</span>
-                    <span>{style.sleeves}</span>
+                    <div className="pt-4 border-t border-[#e5e4df] flex items-center justify-between text-[11px] text-[#8a8a84]">
+                      <span>{style.collar}</span>
+                      <span>{style.sleeves}</span>
+                    </div>
                   </div>
-                </div>
-              </SectionReveal>
-            ))}
-          </div>
+                </SectionReveal>
+              ))}
+            </div>
+          </ParallaxBlock>
         </div>
       </section>
 

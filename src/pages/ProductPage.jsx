@@ -230,7 +230,7 @@ export default function ProductPage() {
 
             {/* Meta */}
             <div className="mt-7 pt-5 border-t border-[#e5e4df] space-y-1.5 text-xs text-[#8a8a84]">
-              <p>Collection: <span className="text-[#111111]">Official HPL Season 03</span></p>
+              <p>Collection: <span className="text-[#111111]">Official HPL Collection</span></p>
               <p>Selected Silhouette: <span className="text-[#111111]">{selectedStyleObj?.fullName}</span></p>
               <p>Available Sizes: <span className="text-[#111111]">S · M · L · XL · XXL · 2XL · 3XL</span></p>
             </div>

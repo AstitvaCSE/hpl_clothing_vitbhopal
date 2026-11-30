@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom';
  */
 export default function Footer() {
   return (
-    <footer className="border-t border-[#e5e4df] bg-[#faf9f6] mt-auto">
+    <footer className="relative z-10 border-t border-[#e5e4df] bg-[#faf9f6]/90 backdrop-blur-xs mt-auto">
       <div className="container-hpl py-12 md:py-16 grid grid-cols-1 md:grid-cols-12 gap-10">
         {/* Branding */}
         <div className="md:col-span-5 space-y-3">
@@ -94,7 +94,7 @@ export default function Footer() {
             © {new Date().getFullYear()} HPL Clothing · VIT Bhopal Official Merchandise
           </p>
           <p className="uppercase tracking-[0.16em] text-[10px]">
-            7 Houses · 3 Silhouettes · Season 03
+            7 Houses · 3 Silhouettes · VIT Bhopal
           </p>
         </div>
       </div>

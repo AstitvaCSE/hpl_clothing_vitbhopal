@@ -148,22 +148,6 @@ button {
   display: none;
 }
 
-@media (hover: hover) and (pointer: fine) and (min-width: 768px) {
-  html.hpl-custom-cursor,
-  html.hpl-custom-cursor a,
-  html.hpl-custom-cursor button,
-  html.hpl-custom-cursor [role="button"],
-  html.hpl-custom-cursor label {
-    cursor: none !important;
-  }
-
-  html.hpl-custom-cursor input,
-  html.hpl-custom-cursor textarea,
-  html.hpl-custom-cursor select {
-    cursor: text !important;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   * {
     animation-duration: 0.001s !important;

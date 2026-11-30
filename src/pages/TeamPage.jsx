@@ -42,7 +42,7 @@ export default function TeamPage() {
   return (
     <div>
       {/* Editorial Team Hero */}
-      <section className="border-b border-[#e5e4df] bg-white py-14 sm:py-20">
+      <section className="border-b border-[#e5e4df] bg-white/85 backdrop-blur-xs py-14 sm:py-20">
         <div className="container-hpl">
           <div className="mb-8">
             <Link
