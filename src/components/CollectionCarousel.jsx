@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { formatPrice, JERSEY_STYLES } from '@/data/mockData';
 import { useCartStore } from '@/store/cartStore';
+import { useTransitionStore } from '@/store/transitionStore';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 
 /**
@@ -12,6 +13,7 @@ import { useReducedMotion } from '@/hooks/useReducedMotion';
 export default function CollectionCarousel({ products = [], onQuickView }) {
   const navigate = useNavigate();
   const addItem = useCartStore((s) => s.addItem);
+  const triggerTransition = useTransitionStore((s) => s.triggerTransition);
   const prefersReduced = useReducedMotion();
 
   const viewportRef = useRef(null);
@@ -203,9 +205,9 @@ export default function CollectionCarousel({ products = [], onQuickView }) {
     }
   };
 
-  const handleCardClick = (slug) => {
+  const handleCardClick = (product) => {
     if (performance.now() < stateRef.current.suppressClickUntil) return;
-    navigate(`/products/${slug}`);
+    triggerTransition(product);
   };
 
   const handleQuickAdd = (e, product) => {
@@ -265,7 +267,7 @@ export default function CollectionCarousel({ products = [], onQuickView }) {
                 ref={(el) => {
                   itemRefs.current[idx] = el;
                 }}
-                onClick={() => handleCardClick(product.slug)}
+                onClick={() => handleCardClick(product)}
                 style={{ left: '50%', top: '36px' }}
                 className="group absolute origin-center cursor-pointer will-change-transform [&[data-centered='true']_.carousel-frame]:shadow-[0_28px_56px_-18px_rgba(17,17,17,0.28)] [&[data-centered='true']_.carousel-frame]:border-[#111111]/35"
               >

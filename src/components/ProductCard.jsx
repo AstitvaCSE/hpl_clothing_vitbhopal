@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { useNavigate } from 'react-router-dom';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { formatPrice, JERSEY_STYLES } from '@/data/mockData';
 import { useCartStore } from '@/store/cartStore';
+import { useTransitionStore } from '@/store/transitionStore';
 
 /**
  * ProductCard — Minimal editorial garment card with staggered scroll reveal,
@@ -11,8 +11,8 @@ import { useCartStore } from '@/store/cartStore';
  */
 export default function ProductCard({ product, index = 0, onQuickView, className = '' }) {
   const prefersReduced = useReducedMotion();
-  const navigate = useNavigate();
   const addItem = useCartStore((s) => s.addItem);
+  const triggerTransition = useTransitionStore((s) => s.triggerTransition);
 
   const [addedFeedback, setAddedFeedback] = useState(false);
   const [showBackOnMobile, setShowBackOnMobile] = useState(false);
@@ -35,7 +35,7 @@ export default function ProductCard({ product, index = 0, onQuickView, className
     if (onQuickView) {
       onQuickView(product);
     } else {
-      navigate(`/products/${product.slug}`);
+      triggerTransition(product);
     }
   };
 
@@ -52,7 +52,7 @@ export default function ProductCard({ product, index = 0, onQuickView, className
       }}
       whileHover={prefersReduced ? {} : { y: -5 }}
       className={`group flex flex-col cursor-pointer will-change-transform ${className}`}
-      onClick={() => navigate(`/products/${product.slug}`)}
+      onClick={() => triggerTransition(product)}
     >
       {/* Image Frame */}
       <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#f2f1ec] border border-[#e5e4df] group-hover:border-[#cfcec7] group-hover:shadow-[0_22px_44px_-18px_rgba(17,17,17,0.16)] transition-all duration-300">

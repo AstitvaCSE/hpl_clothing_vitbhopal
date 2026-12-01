@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, useLocation, Navigate } from 'react-route
 import { AnimatePresence, motion } from 'framer-motion';
 import Layout from '@/components/Layout';
 import IntroPreloader from '@/components/IntroPreloader';
+import TeamTransitionOverlay from '@/components/TeamTransitionOverlay';
 import Home from '@/pages/Home';
 import Shop from '@/pages/Shop';
 import TeamPage from '@/pages/TeamPage';
@@ -42,6 +43,7 @@ export default function App() {
         transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
       >
         <BrowserRouter>
+          <TeamTransitionOverlay />
           <AnimatedRoutes />
         </BrowserRouter>
       </motion.div>

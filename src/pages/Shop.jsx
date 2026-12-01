@@ -1,10 +1,11 @@
 import { useState, useMemo } from 'react';
-import { useSearchParams, useNavigate } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTeams } from '@/hooks/useTeams';
 import { useProducts } from '@/hooks/useProducts';
 import { formatPrice, JERSEY_STYLES } from '@/data/mockData';
 import { useCartStore } from '@/store/cartStore';
+import { useTransitionStore } from '@/store/transitionStore';
 import ProductCard from '@/components/ProductCard';
 import SectionReveal from '@/components/SectionReveal';
 import JerseyStylePicker from '@/components/JerseyStylePicker';
@@ -18,8 +19,8 @@ import PaymentModal from '@/components/PaymentModal';
  * Editorial Spotlight View when a specific team is selected or Spotlight mode is active.
  */
 function TeamSpotlightHero({ product, onBuyNow, onBackToAll }) {
-  const navigate = useNavigate();
   const addItem = useCartStore((s) => s.addItem);
+  const triggerTransition = useTransitionStore((s) => s.triggerTransition);
 
   const [selectedSide, setSelectedSide] = useState('front');
   const [selectedStyleId, setSelectedStyleId] = useState('cricket');
@@ -183,7 +184,7 @@ function TeamSpotlightHero({ product, onBuyNow, onBackToAll }) {
             </button>
             <button
               type="button"
-              onClick={() => navigate(`/products/${product.slug}`)}
+              onClick={() => triggerTransition(product)}
               className="px-5 py-4 border border-[#e5e4df] text-xs uppercase tracking-[0.14em] text-[#52524e] hover:border-[#111111] hover:text-[#111111] transition-colors"
             >
               Details

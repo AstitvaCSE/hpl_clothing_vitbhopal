@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useNavigate } from 'react-router-dom';
 import { JERSEY_STYLES, formatPrice } from '@/data/mockData';
 import { useCartStore } from '@/store/cartStore';
+import { useTransitionStore } from '@/store/transitionStore';
 import JerseyStylePicker from './JerseyStylePicker';
 import SizePicker from './SizePicker';
 import MagneticButton from './MagneticButton';
@@ -11,8 +11,8 @@ import MagneticButton from './MagneticButton';
  * Minimal Editorial Quick-View Modal for fast cut/size selection, Add to Bag, or Direct Checkout.
  */
 export default function QuickViewModal({ product, isOpen, onClose, onProceedToPayment }) {
-  const navigate = useNavigate();
   const addItem = useCartStore((s) => s.addItem);
+  const triggerTransition = useTransitionStore((s) => s.triggerTransition);
 
   const [selectedStyleId, setSelectedStyleId] = useState('cricket');
   const [selectedSize, setSelectedSize] = useState('L');
@@ -208,7 +208,7 @@ export default function QuickViewModal({ product, isOpen, onClose, onProceedToPa
                     type="button"
                     onClick={() => {
                       onClose?.();
-                      navigate(`/products/${product.slug}`);
+                      triggerTransition(product);
                     }}
                     className="w-full py-2 text-[11px] uppercase tracking-[0.16em] text-[#52524e] hover:text-[#111111] underline underline-offset-4 transition-colors"
                   >

@@ -1,10 +1,11 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useMemo } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { Link, useNavigate } from 'react-router-dom';
 import { useProducts } from '@/hooks/useProducts';
 import { useTeams } from '@/hooks/useTeams';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
-import { JERSEY_STYLES } from '@/data/mockData';
+import { JERSEY_STYLES, getProductsWithDetails } from '@/data/mockData';
+import { useTransitionStore } from '@/store/transitionStore';
 import CollectionCarousel from '@/components/CollectionCarousel';
 import SectionReveal from '@/components/SectionReveal';
 import MagneticButton from '@/components/MagneticButton';
@@ -12,11 +13,39 @@ import { ParallaxBlock, EditorialHeading } from '@/components/MotionPrimitives';
 import QuickViewModal from '@/components/QuickViewModal';
 import PaymentModal from '@/components/PaymentModal';
 
+function pickRandomJerseys(list, count = 3) {
+  const pool = [...list];
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  return pool.slice(0, count);
+}
+
 export default function Home() {
   const navigate = useNavigate();
   const prefersReduced = useReducedMotion();
   const { products } = useProducts();
   const { teams } = useTeams();
+  const triggerTransition = useTransitionStore((s) => s.triggerTransition);
+
+  // Pick 3 unique random jerseys once per page load/mount
+  const [initialHeroSlugs] = useState(() =>
+    pickRandomJerseys(getProductsWithDetails(), 3).map((p) => p.slug)
+  );
+
+  const heroJerseys = useMemo(() => {
+    const source = products.length ? products : getProductsWithDetails();
+    return initialHeroSlugs
+      .map((slug) => source.find((p) => p.slug === slug))
+      .filter(Boolean);
+  }, [products, initialHeroSlugs]);
+
+  const handleHeroCardClick = (e, product) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    triggerTransition(product);
+  };
 
   const heroRef = useRef(null);
   const statementRef = useRef(null);
@@ -151,56 +180,53 @@ export default function Home() {
               </motion.div>
             </motion.div>
 
-            {/* Right: Parallax Editorial Photography Grid */}
+            {/* Right: Parallax Editorial Photography Grid (3 randomized jerseys) */}
             <motion.div
               initial={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.8, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
               className="lg:col-span-6 grid grid-cols-12 gap-3 sm:gap-4"
             >
-              <motion.div
-                style={prefersReduced ? {} : { y: heroMainImgY }}
-                className="col-span-8 will-change-transform"
-              >
-                <Link
-                  to="/products/arkavati-lions-jersey"
-                  className="block aspect-[3/4] bg-[#f2f1ec] border border-[#e5e4df] overflow-hidden group relative"
+              {heroJerseys[0] && (
+                <motion.div
+                  style={prefersReduced ? {} : { y: heroMainImgY }}
+                  className="col-span-8 will-change-transform"
                 >
-                  <img
-                    src="/images/jerseys/arkavati-lions.png"
-                    alt="Arkavati Lions Official Kit"
-                    className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                  />
-                  <div className="absolute bottom-3 left-3 px-3 py-1.5 bg-white/92 backdrop-blur-xs border border-[#e5e4df] text-[10px] uppercase tracking-[0.16em] font-medium text-[#111111]">
-                    01 · Arkavati Lions
-                  </div>
-                </Link>
-              </motion.div>
+                  <Link
+                    to={`/products/${heroJerseys[0].slug}`}
+                    onClick={(e) => handleHeroCardClick(e, heroJerseys[0])}
+                    className="block aspect-[3/4] bg-[#f2f1ec] border border-[#e5e4df] overflow-hidden group relative"
+                  >
+                    <img
+                      src={heroJerseys[0].images?.[0]?.url}
+                      alt={heroJerseys[0].name}
+                      className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                    />
+                    <div className="absolute bottom-3 left-3 px-3 py-1.5 bg-white/92 backdrop-blur-xs border border-[#e5e4df] text-[10px] uppercase tracking-[0.16em] font-medium text-[#111111]">
+                      01 · {heroJerseys[0].team?.name || heroJerseys[0].name}
+                    </div>
+                  </Link>
+                </motion.div>
+              )}
 
               <motion.div
                 style={prefersReduced ? {} : { y: heroSideColY }}
                 className="col-span-4 flex flex-col gap-3 sm:gap-4 will-change-transform"
               >
-                <Link
-                  to="/products/kabini-lynx-jersey"
-                  className="flex-1 aspect-[3/4] bg-[#f2f1ec] border border-[#e5e4df] overflow-hidden group relative"
-                >
-                  <img
-                    src="/images/jerseys/kabini-lynx.png"
-                    alt="Kabini Lynx Official Kit"
-                    className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                  />
-                </Link>
-                <Link
-                  to="/products/orsang-leopards-jersey"
-                  className="flex-1 aspect-[3/4] bg-[#f2f1ec] border border-[#e5e4df] overflow-hidden group relative"
-                >
-                  <img
-                    src="/images/jerseys/orsang-leopards.png"
-                    alt="Orsang Leopards Official Kit"
-                    className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                  />
-                </Link>
+                {heroJerseys.slice(1, 3).map((jersey) => (
+                  <Link
+                    key={jersey.id}
+                    to={`/products/${jersey.slug}`}
+                    onClick={(e) => handleHeroCardClick(e, jersey)}
+                    className="flex-1 aspect-[3/4] bg-[#f2f1ec] border border-[#e5e4df] overflow-hidden group relative"
+                  >
+                    <img
+                      src={jersey.images?.[0]?.url}
+                      alt={jersey.name}
+                      className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                    />
+                  </Link>
+                ))}
               </motion.div>
             </motion.div>
           </div>
