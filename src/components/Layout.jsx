@@ -10,7 +10,7 @@ import { getTeamAmbientThemeByProductSlug } from '@/lib/teamThemes';
 const ScrollScene3D = lazy(() => import('./ScrollScene3D'));
 
 /**
- * Layout — wraps all pages with fixed scroll-synced 3D scene, ambient product-page
+ * Layout — wraps all pages with fixed scroll-synced 3D scene, dark ambient product-page
  * team atmosphere, scroll progress bar, sticky minimal Navbar, Footer, and CartDrawer.
  */
 export default function Layout() {
@@ -26,8 +26,14 @@ export default function Layout() {
   const ambientTheme = getTeamAmbientThemeByProductSlug(activeProductSlug);
 
   return (
-    <div className="relative min-h-screen flex flex-col bg-[#faf9f6] text-[#111111]">
-      {/* Team-Specific Ambient Atmospheric Background (on product pages) */}
+    <div
+      style={{
+        backgroundColor: ambientTheme ? ambientTheme.darkBase : '#faf9f6',
+        color: ambientTheme ? '#fafafa' : '#111111',
+      }}
+      className="relative min-h-screen flex flex-col transition-colors duration-500"
+    >
+      {/* Rich Dark Ambient Atmospheric Background (on jersey detail pages) */}
       <AnimatePresence>
         {ambientTheme && (
           <motion.div
@@ -37,23 +43,25 @@ export default function Layout() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+            style={{ background: ambientTheme.darkGradient }}
           >
-            {/* Primary Top-Left Radial Wash */}
+            {/* Primary Top-Left Moody Glow */}
             <div
-              className="absolute -top-32 -left-32 w-[65vw] h-[65vw] max-w-[780px] max-h-[780px] rounded-full blur-[90px]"
+              className="absolute -top-36 -left-36 w-[65vw] h-[65vw] max-w-[780px] max-h-[780px] rounded-full blur-[110px]"
               style={{ background: ambientTheme.glowPrimary }}
             />
-            {/* Secondary Bottom-Right Mesh Glow */}
+            {/* Secondary Bottom-Right Ambient Glow */}
             <div
-              className="absolute -bottom-32 -right-24 w-[60vw] h-[60vw] max-w-[740px] max-h-[740px] rounded-full blur-[100px]"
+              className="absolute -bottom-36 -right-28 w-[60vw] h-[60vw] max-w-[740px] max-h-[740px] rounded-full blur-[120px]"
               style={{ background: ambientTheme.glowSecondary }}
             />
-            {/* Soft Center-Left Mesh Backdrop */}
+            {/* Subtle vignette fade into deep charcoal/black */}
             <div
-              className="absolute inset-0 opacity-60"
+              className="absolute inset-0"
               style={{
-                background: `radial-gradient(ellipse 75% 65% at 28% 36%, ${ambientTheme.meshTint} 0%, transparent 72%)`,
+                background:
+                  'radial-gradient(circle at 50% 45%, transparent 35%, rgba(0, 0, 0, 0.45) 100%)',
               }}
             />
           </motion.div>
@@ -64,8 +72,8 @@ export default function Layout() {
         <ScrollScene3D accentColor={ambientTheme?.scene3d || null} />
       </Suspense>
 
-      <ScrollProgressBar />
-      <Navbar />
+      <ScrollProgressBar accentColor={ambientTheme?.accentBright || null} />
+      <Navbar darkTheme={ambientTheme} />
 
       <AnimatePresence mode="wait">
         <motion.main
@@ -80,7 +88,7 @@ export default function Layout() {
         </motion.main>
       </AnimatePresence>
 
-      <Footer />
+      <Footer darkTheme={ambientTheme} />
       <CartDrawer />
     </div>
   );

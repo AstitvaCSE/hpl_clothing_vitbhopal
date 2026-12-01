@@ -38,19 +38,19 @@ export default function ProductPage() {
   if (loading) {
     return (
       <div className="min-h-[60vh] flex items-center justify-center">
-        <div className="w-7 h-7 border border-[#e5e4df] border-t-[#111111] rounded-full animate-spin" />
+        <div className="w-7 h-7 border border-white/20 border-t-white rounded-full animate-spin" />
       </div>
     );
   }
 
   if (!product) {
     return (
-      <div className="min-h-[60vh] flex flex-col items-center justify-center gap-4">
-        <p className="text-sm text-[#52524e]">Product not found</p>
+      <div className="min-h-[60vh] flex flex-col items-center justify-center gap-4 text-white">
+        <p className="text-sm text-white/70">Product not found</p>
         <button
           type="button"
           onClick={() => navigate('/shop')}
-          className="px-6 py-3 bg-[#111111] text-white text-xs uppercase tracking-[0.16em]"
+          className="px-6 py-3 bg-white text-[#0a0a0a] text-xs uppercase tracking-[0.16em] font-medium"
         >
           Back to Shop
         </button>
@@ -62,7 +62,7 @@ export default function ProductPage() {
   const canBuy = selectedVariant && selectedVariant.stock_qty > 0 && !!selectedStyle;
   const ambientTheme =
     getTeamAmbientTheme(product.team?.slug) || getTeamAmbientThemeByProductSlug(slug);
-  const teamAccent = ambientTheme?.accent || product.team?.color_hex || '#111111';
+  const teamGlow = ambientTheme?.accentBright || '#ffffff';
   const selectedStyleObj =
     JERSEY_STYLES.find((s) => s.id === selectedStyle) || JERSEY_STYLES[0];
 
@@ -82,17 +82,17 @@ export default function ProductPage() {
   };
 
   return (
-    <div className="py-8 sm:py-14">
+    <div className="py-8 sm:py-14 text-white">
       <div className="container-hpl">
         {/* Breadcrumb */}
         <nav
-          className="mb-8 text-[11px] uppercase tracking-[0.14em] text-[#6b6b66] flex items-center gap-2"
+          className="mb-8 text-[11px] uppercase tracking-[0.14em] text-white/55 flex items-center gap-2"
           aria-label="Breadcrumb"
         >
           <button
             type="button"
             onClick={() => navigate('/shop')}
-            className="hover:text-[#111111] transition-colors"
+            className="hover:text-white transition-colors"
           >
             Shop
           </button>
@@ -102,14 +102,14 @@ export default function ProductPage() {
               <button
                 type="button"
                 onClick={() => navigate(`/teams/${product.team.slug}`)}
-                className="hover:text-[#111111] transition-colors"
+                className="hover:text-white transition-colors"
               >
                 {product.team.name}
               </button>
               <span>/</span>
             </>
           )}
-          <span className="text-[#111111] font-medium truncate">{product.name}</span>
+          <span className="text-white font-medium truncate">{product.name}</span>
         </nav>
 
         {/* Product Main Grid */}
@@ -142,18 +142,21 @@ export default function ProductPage() {
                 style={
                   ambientTheme
                     ? {
-                        backgroundColor: ambientTheme.surfaceTint,
+                        backgroundColor: ambientTheme.surfaceActive,
                         borderColor: ambientTheme.borderTint,
                       }
                     : undefined
                 }
-                className="inline-flex items-center gap-2 px-3 py-1.5 border mb-4 w-fit group transition-colors"
+                className="inline-flex items-center gap-2 px-3 py-1.5 border mb-4 w-fit backdrop-blur-md transition-colors hover:border-white/50"
               >
                 <span
                   className="w-2 h-2 rounded-full"
-                  style={{ backgroundColor: teamAccent }}
+                  style={{
+                    backgroundColor: teamGlow,
+                    boxShadow: `0 0 10px ${teamGlow}`,
+                  }}
                 />
-                <span className="text-[10px] uppercase tracking-[0.18em] font-medium text-[#141413]">
+                <span className="text-[10px] uppercase tracking-[0.18em] font-medium text-white">
                   {product.team.name}
                 </span>
               </button>
@@ -161,27 +164,27 @@ export default function ProductPage() {
 
             <div
               className="flex items-baseline justify-between gap-4 pb-5 border-b"
-              style={{ borderColor: ambientTheme?.borderTint || '#e5e4df' }}
+              style={{ borderColor: ambientTheme?.borderSubtle || 'rgba(255,255,255,0.12)' }}
             >
-              <h1 className="text-2xl sm:text-4xl font-semibold text-[#141413]">
+              <h1 className="text-2xl sm:text-4xl font-semibold text-white">
                 {product.name}
               </h1>
-              <span className="text-xl sm:text-2xl font-semibold text-[#141413] whitespace-nowrap">
+              <span className="text-xl sm:text-2xl font-semibold text-white whitespace-nowrap">
                 {formatPrice(product.price)}
               </span>
             </div>
 
-            <p className="text-sm text-[#3f3f3c] leading-relaxed py-5">
+            <p className="text-sm text-white/75 leading-relaxed py-5">
               {product.description}
             </p>
 
             {/* Style Picker */}
             <div className="mb-6">
               <div className="flex items-center justify-between mb-2.5">
-                <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#141413]">
+                <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-white/90">
                   01 · Select Cut
                 </p>
-                <span className="text-xs font-medium" style={{ color: teamAccent }}>
+                <span className="text-xs font-medium" style={{ color: teamGlow }}>
                   {selectedStyleObj.shortName}
                 </span>
               </div>
@@ -196,10 +199,10 @@ export default function ProductPage() {
             {/* Size Picker */}
             <div className="mb-7">
               <div className="flex items-center justify-between mb-2.5">
-                <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#141413]">
+                <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-white/90">
                   02 · Select Size
                 </p>
-                <span className="text-xs font-medium" style={{ color: teamAccent }}>
+                <span className="text-xs font-medium" style={{ color: teamGlow }}>
                   {selectedSize ? `Size ${selectedSize}` : 'Select a size'}
                 </span>
               </div>
@@ -225,15 +228,17 @@ export default function ProductPage() {
                   style={
                     ambientTheme
                       ? {
-                          borderColor: teamAccent,
+                          backgroundColor: '#ffffff',
+                          color: '#0a0a0a',
+                          borderColor: ambientTheme.accentBright,
                           borderWidth: '1px',
                           boxShadow: isBagHovered
                             ? ambientTheme.hoverGlow
-                            : `0 6px 18px -10px ${ambientTheme.glowPrimary}`,
+                            : `0 0 22px -6px ${ambientTheme.glowPrimary}`,
                         }
                       : undefined
                   }
-                  className="w-full py-4 transition-shadow duration-300"
+                  className="w-full py-4 font-semibold transition-shadow duration-300"
                 >
                   {!selectedSize
                     ? 'Select a Size'
@@ -248,65 +253,69 @@ export default function ProductPage() {
                   id="product-buy-now"
                   style={
                     ambientTheme
-                      ? { borderColor: ambientTheme.borderTint }
+                      ? {
+                          backgroundColor: ambientTheme.surfaceGlass,
+                          borderColor: ambientTheme.borderTint,
+                        }
                       : undefined
                   }
-                  className="w-full py-4 bg-white/90 text-[#141413] border border-[#111111] text-xs uppercase tracking-[0.18em] font-medium hover:bg-[#111111] hover:text-white transition-colors disabled:opacity-40"
+                  className="w-full py-4 backdrop-blur-md text-white border text-xs uppercase tracking-[0.18em] font-medium hover:bg-white/[0.14] hover:border-white/60 transition-colors disabled:opacity-40"
                 >
                   Buy Now (Direct UPI)
                 </button>
               </div>
 
               <div
-                className="p-4 bg-white/88 backdrop-blur-sm border text-[11px] text-[#3f3f3c] space-y-1.5 leading-relaxed"
-                style={{ borderColor: ambientTheme?.borderTint || '#e5e4df' }}
+                className="p-4 backdrop-blur-md border text-[11px] text-white/75 space-y-1.5 leading-relaxed"
+                style={{
+                  backgroundColor: ambientTheme?.surfaceGlass || 'rgba(255,255,255,0.04)',
+                  borderColor: ambientTheme?.borderSubtle || 'rgba(255,255,255,0.12)',
+                }}
               >
-                <p className="text-[10px] uppercase tracking-[0.16em] font-semibold text-[#141413] flex items-center gap-2">
+                <p className="text-[10px] uppercase tracking-[0.16em] font-semibold text-white flex items-center gap-2">
                   <span
                     className="w-1.5 h-1.5 rounded-full"
-                    style={{ backgroundColor: teamAccent }}
+                    style={{ backgroundColor: teamGlow }}
                   />
                   <span>Terms & Hostel Delivery</span>
                 </p>
                 <p>
-                  • <strong className="text-[#141413] font-medium">Made to Order:</strong> No refunds, cancellations, or returns once confirmed.
+                  • <strong className="text-white font-medium">Made to Order:</strong> No refunds, cancellations, or returns once confirmed.
                 </p>
                 <p>
-                  • <strong className="text-[#141413] font-medium">Delivery:</strong> Verified and delivered to your VIT Bhopal hostel room in 7–10 days.
+                  • <strong className="text-white font-medium">Delivery:</strong> Verified and delivered to your VIT Bhopal hostel room in 7–10 days.
                 </p>
               </div>
             </div>
 
             {/* Meta */}
             <div
-              className="mt-7 pt-5 border-t space-y-1.5 text-xs text-[#6b6b66]"
-              style={{ borderColor: ambientTheme?.borderTint || '#e5e4df' }}
+              className="mt-7 pt-5 border-t space-y-1.5 text-xs text-white/55"
+              style={{ borderColor: ambientTheme?.borderSubtle || 'rgba(255,255,255,0.12)' }}
             >
-              <p>Collection: <span className="text-[#141413]">Official HPL Collection</span></p>
-              <p>Selected Silhouette: <span className="text-[#141413]">{selectedStyleObj?.fullName}</span></p>
-              <p>Available Sizes: <span className="text-[#141413]">S · M · L · XL · XXL · 2XL · 3XL</span></p>
+              <p>Collection: <span className="text-white">Official HPL Collection</span></p>
+              <p>Selected Silhouette: <span className="text-white">{selectedStyleObj?.fullName}</span></p>
+              <p>Available Sizes: <span className="text-white">S · M · L · XL · XXL · 2XL · 3XL</span></p>
             </div>
           </motion.div>
         </div>
 
         {/* Explore Other House Kits */}
         {otherProducts.length > 0 && (
-          <SectionReveal
-            className="mt-20 pt-14 border-t"
-          >
+          <SectionReveal className="mt-20 pt-14 border-t border-white/12">
             <div className="flex items-end justify-between mb-8">
               <div>
-                <p className="text-[10px] uppercase tracking-[0.2em] text-[#6b6b66] mb-1.5">
+                <p className="text-[10px] uppercase tracking-[0.2em] text-white/50 mb-1.5">
                   More From The Archive
                 </p>
-                <h2 className="text-2xl sm:text-3xl font-semibold text-[#141413]">
+                <h2 className="text-2xl sm:text-3xl font-semibold text-white">
                   Other House Kits
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={() => navigate('/shop')}
-                className="text-xs uppercase tracking-[0.16em] text-[#52524e] hover:text-[#111111] underline underline-offset-4"
+                className="text-xs uppercase tracking-[0.16em] text-white/70 hover:text-white underline underline-offset-4 transition-colors"
               >
                 View All →
               </button>
@@ -317,6 +326,7 @@ export default function ProductPage() {
                   key={p.id}
                   product={p}
                   index={i}
+                  dark
                   onQuickView={setQuickViewProduct}
                 />
               ))}

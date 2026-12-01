@@ -9,7 +9,13 @@ import { useTransitionStore } from '@/store/transitionStore';
  * ProductCard — Minimal editorial garment card with staggered scroll reveal,
  * smooth image zoom, front/back crossfade, elevation lift, and tactile quick-add.
  */
-export default function ProductCard({ product, index = 0, onQuickView, className = '' }) {
+export default function ProductCard({
+  product,
+  index = 0,
+  onQuickView,
+  className = '',
+  dark = false,
+}) {
   const prefersReduced = useReducedMotion();
   const addItem = useCartStore((s) => s.addItem);
   const triggerTransition = useTransitionStore((s) => s.triggerTransition);
@@ -55,7 +61,13 @@ export default function ProductCard({ product, index = 0, onQuickView, className
       onClick={() => triggerTransition(product)}
     >
       {/* Image Frame */}
-      <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#f2f1ec] border border-[#e5e4df] group-hover:border-[#cfcec7] group-hover:shadow-[0_22px_44px_-18px_rgba(17,17,17,0.16)] transition-all duration-300">
+      <div
+        className={`relative aspect-[3/4] w-full overflow-hidden border transition-all duration-300 ${
+          dark
+            ? 'bg-black/45 border-white/12 group-hover:border-white/35 group-hover:shadow-[0_22px_44px_-18px_rgba(0,0,0,0.75)]'
+            : 'bg-[#f2f1ec] border-[#e5e4df] group-hover:border-[#cfcec7] group-hover:shadow-[0_22px_44px_-18px_rgba(17,17,17,0.16)]'
+        }`}
+      >
         {/* Front */}
         <img
           src={frontImage}
@@ -137,21 +149,35 @@ export default function ProductCard({ product, index = 0, onQuickView, className
       {/* Product Metadata */}
       <div className="pt-3.5 pb-1 space-y-1.5">
         <div className="flex items-baseline justify-between gap-2">
-          <h3 className="text-sm font-medium text-[#111111] group-hover:underline underline-offset-4 truncate">
+          <h3
+            className={`text-sm font-medium group-hover:underline underline-offset-4 truncate ${
+              dark ? 'text-white' : 'text-[#111111]'
+            }`}
+          >
             {product.name}
           </h3>
-          <span className="text-sm font-medium text-[#111111] whitespace-nowrap">
+          <span
+            className={`text-sm font-medium whitespace-nowrap ${
+              dark ? 'text-white' : 'text-[#111111]'
+            }`}
+          >
             {formatPrice(product.price)}
           </span>
         </div>
 
-        <div className="flex items-center justify-between text-[11px] text-[#8a8a84]">
+        <div
+          className={`flex items-center justify-between text-[11px] ${
+            dark ? 'text-white/55' : 'text-[#8a8a84]'
+          }`}
+        >
           <span>3 Cuts · S–3XL</span>
           <div className="flex sm:hidden items-center gap-3">
             <button
               type="button"
               onClick={(e) => handleQuickAdd(e, 'L')}
-              className="text-[10px] uppercase tracking-[0.14em] font-medium text-[#111111] underline underline-offset-4"
+              className={`text-[10px] uppercase tracking-[0.14em] font-medium underline underline-offset-4 ${
+                dark ? 'text-white' : 'text-[#111111]'
+              }`}
             >
               {addedFeedback ? 'Added ✓' : '+ Add'}
             </button>
@@ -159,7 +185,9 @@ export default function ProductCard({ product, index = 0, onQuickView, className
               <button
                 type="button"
                 onClick={handleQuickView}
-                className="text-[10px] uppercase tracking-[0.14em] font-medium text-[#52524e]"
+                className={`text-[10px] uppercase tracking-[0.14em] font-medium ${
+                  dark ? 'text-white/75' : 'text-[#52524e]'
+                }`}
               >
                 View
               </button>

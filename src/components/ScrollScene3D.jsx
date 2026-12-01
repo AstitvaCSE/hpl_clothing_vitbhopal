@@ -173,9 +173,9 @@ export default function ScrollScene3D({ accentColor = null }) {
       coreMat.color.lerp(targetAccent, 0.06);
       particleMat.color.lerp(targetParticle, 0.06);
 
-      const targetPlaneOpacity = activeHex ? 0.30 : 0.24;
-      const targetRingOpacity = activeHex ? 0.24 : 0.14;
-      const targetCoreOpacity = activeHex ? 0.16 : 0.09;
+      const targetPlaneOpacity = activeHex ? 0.20 : 0.24;
+      const targetRingOpacity = activeHex ? 0.22 : 0.14;
+      const targetCoreOpacity = activeHex ? 0.15 : 0.09;
       planeMat.opacity += (targetPlaneOpacity - planeMat.opacity) * 0.06;
       outerRingMat.opacity += (targetRingOpacity - outerRingMat.opacity) * 0.06;
       innerRingMat.opacity += (targetRingOpacity * 0.85 - innerRingMat.opacity) * 0.06;

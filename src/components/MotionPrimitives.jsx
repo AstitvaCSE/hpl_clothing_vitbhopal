@@ -5,7 +5,7 @@ import { useReducedMotion } from '@/hooks/useReducedMotion';
 /**
  * Top hairline scroll progress bar synced smoothly to page scroll.
  */
-export function ScrollProgressBar() {
+export function ScrollProgressBar({ accentColor = null }) {
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
     stiffness: 240,
@@ -16,8 +16,11 @@ export function ScrollProgressBar() {
   return (
     <motion.div
       aria-hidden="true"
-      className="fixed top-0 left-0 right-0 h-[2px] bg-[#111111] origin-left z-[120] pointer-events-none"
-      style={{ scaleX }}
+      className="fixed top-0 left-0 right-0 h-[2px] origin-left z-[120] pointer-events-none transition-colors duration-300"
+      style={{
+        scaleX,
+        backgroundColor: accentColor || '#111111',
+      }}
     />
   );
 }

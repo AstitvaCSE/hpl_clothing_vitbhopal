@@ -30,7 +30,7 @@ function GarmentSilhouette({ type, className = '' }) {
 
 /**
  * JerseyStylePicker — minimal editorial selector for the 3 jersey silhouettes,
- * with optional team ambient accent styling.
+ * supporting both light mode and dark-glass team ambient mode.
  */
 export default function JerseyStylePicker({
   styles = [],
@@ -39,10 +39,11 @@ export default function JerseyStylePicker({
   accentTheme = null,
 }) {
   if (!styles.length) return null;
+  const isDark = Boolean(accentTheme);
 
   return (
     <div
-      className="flex flex-col gap-2"
+      className="flex flex-col gap-2.5"
       role="radiogroup"
       aria-label="Select jersey style"
     >
@@ -51,22 +52,25 @@ export default function JerseyStylePicker({
         const numberLabel = style.numberStr || `0${style.number}`;
         const titleText = `${numberLabel} · ${style.name}`;
 
-        const selectedCardStyle =
-          isSelected && accentTheme
+        const cardStyle = isDark
+          ? isSelected
             ? {
-                borderColor: accentTheme.accent,
-                boxShadow: `0 8px 24px -10px ${accentTheme.glowPrimary}`,
+                backgroundColor: accentTheme.surfaceActive,
+                borderColor: accentTheme.accentBright,
+                boxShadow: `0 0 26px -6px ${accentTheme.glowPrimary}`,
               }
-            : !isSelected && accentTheme
-              ? { borderColor: accentTheme.borderTint }
-              : undefined;
+            : {
+                backgroundColor: accentTheme.surfaceGlass,
+                borderColor: accentTheme.borderSubtle,
+              }
+          : undefined;
 
-        const selectedIconStyle =
-          isSelected && accentTheme
+        const iconStyle =
+          isDark && isSelected
             ? {
-                borderColor: accentTheme.accent,
+                borderColor: accentTheme.accentBright,
                 backgroundColor: accentTheme.accent,
-                color: '#ffffff',
+                color: '#0a0a0a',
               }
             : undefined;
 
@@ -78,20 +82,26 @@ export default function JerseyStylePicker({
             aria-checked={isSelected}
             onClick={() => onSelect(style.id)}
             whileTap={{ scale: 0.99 }}
-            style={selectedCardStyle}
+            style={cardStyle}
             className={`relative w-full text-left p-3.5 border transition-all duration-200 ${
-              isSelected
-                ? 'bg-white/95 border-[#111111] shadow-[0_2px_12px_rgba(0,0,0,0.04)]'
-                : 'bg-white/70 backdrop-blur-xs border-[#e5e4df] hover:border-[#9f9e98]'
+              isDark
+                ? 'backdrop-blur-md hover:border-white/35'
+                : isSelected
+                  ? 'bg-white/95 border-[#111111] shadow-[0_2px_12px_rgba(0,0,0,0.04)]'
+                  : 'bg-white/70 backdrop-blur-xs border-[#e5e4df] hover:border-[#9f9e98]'
             }`}
           >
             <div className="flex items-start gap-3">
               <div
-                style={selectedIconStyle}
+                style={iconStyle}
                 className={`w-9 h-9 border flex items-center justify-center flex-shrink-0 transition-colors ${
-                  isSelected
-                    ? 'border-[#111111] bg-[#111111] text-white'
-                    : 'border-[#e5e4df] bg-white text-[#52524e]'
+                  isDark
+                    ? isSelected
+                      ? ''
+                      : 'border-white/15 bg-white/[0.06] text-white/75'
+                    : isSelected
+                      ? 'border-[#111111] bg-[#111111] text-white'
+                      : 'border-[#e5e4df] bg-white text-[#52524e]'
                 }`}
               >
                 <GarmentSilhouette type={style.id} className="w-5 h-5" />
@@ -99,34 +109,44 @@ export default function JerseyStylePicker({
 
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between gap-2">
-                  <h4 className="text-xs sm:text-sm font-semibold text-[#111111]">
+                  <h4
+                    className={`text-xs sm:text-sm font-semibold ${
+                      isDark ? 'text-white' : 'text-[#111111]'
+                    }`}
+                  >
                     {titleText}
                   </h4>
                   {style.isPopular && (
                     <span
                       style={
-                        accentTheme
+                        isDark
                           ? {
-                              backgroundColor: accentTheme.surfaceTint,
+                              backgroundColor: accentTheme.surfaceActive,
                               borderColor: accentTheme.borderTint,
-                              color: accentTheme.accent,
+                              color: accentTheme.accentBright,
                             }
                           : undefined
                       }
                       className={`px-2 py-0.5 text-[9px] uppercase tracking-[0.14em] font-medium ${
-                        accentTheme
-                          ? 'border'
-                          : 'bg-[#111111] text-white'
+                        isDark ? 'border' : 'bg-[#111111] text-white'
                       }`}
                     >
                       Popular
                     </span>
                   )}
                 </div>
-                <p className="text-[10px] uppercase tracking-[0.14em] text-[#8a8a84] mt-0.5">
+                <p
+                  className={`text-[10px] uppercase tracking-[0.14em] mt-0.5 ${
+                    isDark ? 'text-white/55' : 'text-[#8a8a84]'
+                  }`}
+                >
                   {style.subtitle || style.tag}
                 </p>
-                <p className="text-xs text-[#52524e] leading-relaxed mt-1">
+                <p
+                  className={`text-xs leading-relaxed mt-1 ${
+                    isDark ? 'text-white/75' : 'text-[#52524e]'
+                  }`}
+                >
                   {style.description}
                 </p>
               </div>
