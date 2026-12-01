@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 /**
  * ImageGallery — clean editorial product viewer with front/back switch and thumbnails.
  */
-export default function ImageGallery({ images = [] }) {
+export default function ImageGallery({ images = [], accentTheme = null }) {
   const [activeIndex, setActiveIndex] = useState(0);
 
   if (!images.length) {
@@ -26,7 +26,15 @@ export default function ImageGallery({ images = [] }) {
   return (
     <div className="space-y-3">
       {/* Main image */}
-      <div className="relative aspect-[3/4] overflow-hidden bg-[#f2f1ec] border border-[#e5e4df]">
+      <div
+        className="relative aspect-[3/4] overflow-hidden bg-[#f2f1ec] border transition-colors duration-300"
+        style={{
+          borderColor: accentTheme ? accentTheme.borderTint : '#e5e4df',
+          boxShadow: accentTheme
+            ? `0 24px 52px -24px ${accentTheme.glowPrimary}`
+            : undefined,
+        }}
+      >
         <AnimatePresence mode="wait">
           <motion.img
             key={images[activeIndex]?.url}
@@ -46,7 +54,12 @@ export default function ImageGallery({ images = [] }) {
 
         {/* Front / Back Switch */}
         {images.length > 1 && (
-          <div className="absolute bottom-3 right-3 flex items-center bg-white/95 backdrop-blur-xs p-0.5 border border-[#e5e4df] z-10">
+          <div
+            className="absolute bottom-3 right-3 flex items-center bg-white/95 backdrop-blur-xs p-0.5 border z-10"
+            style={{
+              borderColor: accentTheme ? accentTheme.borderTint : '#e5e4df',
+            }}
+          >
             {images.map((img, i) => (
               <button
                 key={img.id || i}
@@ -68,26 +81,36 @@ export default function ImageGallery({ images = [] }) {
       {/* Thumbnails */}
       {images.length > 1 && (
         <div className="flex gap-3">
-          {images.map((img, i) => (
-            <button
-              key={img.id || i}
-              type="button"
-              className={`relative w-20 sm:w-24 aspect-[3/4] overflow-hidden border transition-all duration-200 bg-[#f2f1ec] ${
-                i === activeIndex
-                  ? 'border-[#111111] opacity-100'
-                  : 'border-[#e5e4df] opacity-60 hover:opacity-100'
-              }`}
-              onClick={() => setActiveIndex(i)}
-              aria-label={`View ${i === 0 ? 'Front' : 'Back'} side`}
-            >
-              <img
-                src={img.url}
-                alt={img.label || `Thumbnail ${i + 1}`}
-                className="w-full h-full object-cover"
-                loading="lazy"
-              />
-            </button>
-          ))}
+          {images.map((img, i) => {
+            const isActive = i === activeIndex;
+            return (
+              <button
+                key={img.id || i}
+                type="button"
+                style={{
+                  borderColor: isActive
+                    ? accentTheme
+                      ? accentTheme.accent
+                      : '#111111'
+                    : accentTheme
+                      ? accentTheme.borderTint
+                      : '#e5e4df',
+                }}
+                className={`relative w-20 sm:w-24 aspect-[3/4] overflow-hidden border transition-all duration-200 bg-[#f2f1ec] ${
+                  isActive ? 'opacity-100' : 'opacity-60 hover:opacity-100'
+                }`}
+                onClick={() => setActiveIndex(i)}
+                aria-label={`View ${i === 0 ? 'Front' : 'Back'} side`}
+              >
+                <img
+                  src={img.url}
+                  alt={img.label || `Thumbnail ${i + 1}`}
+                  className="w-full h-full object-cover"
+                  loading="lazy"
+                />
+              </button>
+            );
+          })}
         </div>
       )}
     </div>

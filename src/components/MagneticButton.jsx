@@ -14,6 +14,7 @@ export default function MagneticButton({
   id,
   disabled = false,
   type = 'button',
+  style: externalStyle,
   ...rest
 }) {
   const prefersReduced = useReducedMotion();
@@ -64,7 +65,7 @@ export default function MagneticButton({
       id={id}
       type={type}
       className={`${baseStyles} ${variants[variant] || variants.primary} ${className}`}
-      style={prefersReduced ? {} : { x: springX, y: springY }}
+      style={prefersReduced ? externalStyle : { ...externalStyle, x: springX, y: springY }}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       onClick={onClick}

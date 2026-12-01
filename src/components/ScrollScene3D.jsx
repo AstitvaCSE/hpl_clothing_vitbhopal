@@ -4,11 +4,16 @@ import { useReducedMotion } from '@/hooks/useReducedMotion';
 
 /**
  * ScrollScene3D — Fixed full-viewport Three.js background that reacts dynamically
- * to page scroll progress and subtle mouse parallax in monochrome tones.
+ * to page scroll progress, subtle mouse parallax, and optional team accent color.
  */
-export default function ScrollScene3D() {
+export default function ScrollScene3D({ accentColor = null }) {
   const containerRef = useRef(null);
   const prefersReduced = useReducedMotion();
+  const accentRef = useRef(accentColor);
+
+  useEffect(() => {
+    accentRef.current = accentColor;
+  }, [accentColor]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -137,10 +142,44 @@ export default function ScrollScene3D() {
       window.addEventListener('pointermove', onPointerMove, { passive: true });
     }
 
+    // Target & current colors for smooth team tint interpolation
+    const neutralFabric = new THREE.Color(0xa4a39c);
+    const neutralAccent = new THREE.Color(0x111111);
+    const neutralParticle = new THREE.Color(0x8a8a84);
+    const targetFabric = new THREE.Color();
+    const targetAccent = new THREE.Color();
+    const targetParticle = new THREE.Color();
+
     const startTime = performance.now();
 
     const renderFrame = () => {
       const t = prefersReduced ? 0.5 : (performance.now() - startTime) * 0.001;
+
+      // Smoothly interpolate 3D scene tint between monochrome and active team theme
+      const activeHex = accentRef.current;
+      if (activeHex) {
+        targetFabric.set(activeHex);
+        targetAccent.set(activeHex);
+        targetParticle.set(activeHex);
+      } else {
+        targetFabric.copy(neutralFabric);
+        targetAccent.copy(neutralAccent);
+        targetParticle.copy(neutralParticle);
+      }
+
+      planeMat.color.lerp(targetFabric, 0.06);
+      outerRingMat.color.lerp(targetAccent, 0.06);
+      innerRingMat.color.lerp(targetAccent, 0.06);
+      coreMat.color.lerp(targetAccent, 0.06);
+      particleMat.color.lerp(targetParticle, 0.06);
+
+      const targetPlaneOpacity = activeHex ? 0.30 : 0.24;
+      const targetRingOpacity = activeHex ? 0.24 : 0.14;
+      const targetCoreOpacity = activeHex ? 0.16 : 0.09;
+      planeMat.opacity += (targetPlaneOpacity - planeMat.opacity) * 0.06;
+      outerRingMat.opacity += (targetRingOpacity - outerRingMat.opacity) * 0.06;
+      innerRingMat.opacity += (targetRingOpacity * 0.85 - innerRingMat.opacity) * 0.06;
+      coreMat.opacity += (targetCoreOpacity - coreMat.opacity) * 0.06;
 
       scrollCurrent += (scrollTarget - scrollCurrent) * 0.08;
       mouseX += (mouseTargetX - mouseX) * 0.045;

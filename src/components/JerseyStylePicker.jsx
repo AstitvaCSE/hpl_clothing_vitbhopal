@@ -29,12 +29,14 @@ function GarmentSilhouette({ type, className = '' }) {
 }
 
 /**
- * JerseyStylePicker — minimal editorial selector for the 3 jersey silhouettes.
+ * JerseyStylePicker — minimal editorial selector for the 3 jersey silhouettes,
+ * with optional team ambient accent styling.
  */
 export default function JerseyStylePicker({
   styles = [],
   selected,
   onSelect,
+  accentTheme = null,
 }) {
   if (!styles.length) return null;
 
@@ -49,6 +51,25 @@ export default function JerseyStylePicker({
         const numberLabel = style.numberStr || `0${style.number}`;
         const titleText = `${numberLabel} · ${style.name}`;
 
+        const selectedCardStyle =
+          isSelected && accentTheme
+            ? {
+                borderColor: accentTheme.accent,
+                boxShadow: `0 8px 24px -10px ${accentTheme.glowPrimary}`,
+              }
+            : !isSelected && accentTheme
+              ? { borderColor: accentTheme.borderTint }
+              : undefined;
+
+        const selectedIconStyle =
+          isSelected && accentTheme
+            ? {
+                borderColor: accentTheme.accent,
+                backgroundColor: accentTheme.accent,
+                color: '#ffffff',
+              }
+            : undefined;
+
         return (
           <motion.button
             key={style.id}
@@ -57,14 +78,16 @@ export default function JerseyStylePicker({
             aria-checked={isSelected}
             onClick={() => onSelect(style.id)}
             whileTap={{ scale: 0.99 }}
+            style={selectedCardStyle}
             className={`relative w-full text-left p-3.5 border transition-all duration-200 ${
               isSelected
-                ? 'bg-white border-[#111111] shadow-[0_2px_12px_rgba(0,0,0,0.04)]'
-                : 'bg-[#faf9f6] border-[#e5e4df] hover:border-[#9f9e98]'
+                ? 'bg-white/95 border-[#111111] shadow-[0_2px_12px_rgba(0,0,0,0.04)]'
+                : 'bg-white/70 backdrop-blur-xs border-[#e5e4df] hover:border-[#9f9e98]'
             }`}
           >
             <div className="flex items-start gap-3">
               <div
+                style={selectedIconStyle}
                 className={`w-9 h-9 border flex items-center justify-center flex-shrink-0 transition-colors ${
                   isSelected
                     ? 'border-[#111111] bg-[#111111] text-white'
@@ -80,7 +103,22 @@ export default function JerseyStylePicker({
                     {titleText}
                   </h4>
                   {style.isPopular && (
-                    <span className="px-2 py-0.5 text-[9px] uppercase tracking-[0.14em] font-medium bg-[#111111] text-white">
+                    <span
+                      style={
+                        accentTheme
+                          ? {
+                              backgroundColor: accentTheme.surfaceTint,
+                              borderColor: accentTheme.borderTint,
+                              color: accentTheme.accent,
+                            }
+                          : undefined
+                      }
+                      className={`px-2 py-0.5 text-[9px] uppercase tracking-[0.14em] font-medium ${
+                        accentTheme
+                          ? 'border'
+                          : 'bg-[#111111] text-white'
+                      }`}
+                    >
                       Popular
                     </span>
                   )}
