@@ -3,8 +3,94 @@ import * as THREE from 'three';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 
 /**
+ * Creates a seamless horizontal CanvasTexture for the orbiting HPL text ring.
+ */
+function createOrbitTextTexture(maxAnisotropy = 1) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 2048;
+  canvas.height = 220;
+  const ctx = canvas.getContext('2d');
+
+  if (ctx) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Subtle hairline top & bottom tracks
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, 34);
+    ctx.lineTo(canvas.width, 34);
+    ctx.moveTo(0, canvas.height - 34);
+    ctx.lineTo(canvas.width, canvas.height - 34);
+    ctx.stroke();
+
+    // Crisp tracked typography repeated evenly around the cylinder
+    const phrase = 'HPL   ·   HOSTEL PREMIER LEAGUE   ·   ';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '600 44px "Plus Jakarta Sans", "Inter", sans-serif';
+    ctx.textBaseline = 'middle';
+
+    const repeats = 3;
+    const slotWidth = canvas.width / repeats;
+    for (let i = 0; i < repeats; i++) {
+      ctx.fillText(phrase, i * slotWidth + 24, canvas.height / 2 + 2);
+    }
+  }
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.wrapT = THREE.ClampToEdgeWrapping;
+  texture.anisotropy = Math.min(4, maxAnisotropy);
+  texture.needsUpdate = true;
+  return texture;
+}
+
+/**
+ * Creates a minimalist equirectangular CanvasTexture with the HPL mark for the inner sphere.
+ */
+function createSphereBrandTexture(maxAnisotropy = 1) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1024;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d');
+
+  if (ctx) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Subtle latitude guide lines
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+    ctx.lineWidth = 1.5;
+    [156, 356].forEach((y) => {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(canvas.width, y);
+      ctx.stroke();
+    });
+
+    // Repeated "HPL" monogram around the sphere equator
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '700 72px "Plus Jakarta Sans", "Inter", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    const positions = [128, 384, 640, 896];
+    positions.forEach((x) => {
+      ctx.fillText('HPL', x, canvas.height / 2);
+    });
+  }
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.wrapT = THREE.ClampToEdgeWrapping;
+  texture.anisotropy = Math.min(4, maxAnisotropy);
+  texture.needsUpdate = true;
+  return texture;
+}
+
+/**
  * ScrollScene3D — Fixed full-viewport Three.js background that reacts dynamically
- * to page scroll progress, subtle mouse parallax, and optional team accent color.
+ * to page scroll progress, mouse parallax, and team accent color, featuring an
+ * HPL-branded 3D sphere and orbiting HOSTEL PREMIER LEAGUE text ring.
  */
 export default function ScrollScene3D({ accentColor = null }) {
   const containerRef = useRef(null);
@@ -43,6 +129,8 @@ export default function ScrollScene3D({ accentColor = null }) {
     renderer.domElement.style.display = 'block';
     container.appendChild(renderer.domElement);
 
+    const maxAnisotropy = renderer.capabilities.getMaxAnisotropy();
+
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
     camera.position.set(0, 0.9, 8.2);
@@ -61,7 +149,7 @@ export default function ScrollScene3D({ accentColor = null }) {
     fabricMesh.position.set(0.5, -0.6, -1.6);
     scene.add(fabricMesh);
 
-    // 2. Architectural geometric rings + core polyhedron that morph/orbit on scroll
+    // 2. Architectural geometric rings + HPL-branded 3D sphere sculpture
     const sculptureGroup = new THREE.Group();
     sculptureGroup.position.set(2.1, 0.25, -0.4);
     scene.add(sculptureGroup);
@@ -86,7 +174,8 @@ export default function ScrollScene3D({ accentColor = null }) {
     innerRing.rotation.set(-0.45, 0.75, 0.25);
     sculptureGroup.add(innerRing);
 
-    const coreGeo = new THREE.IcosahedronGeometry(1.05, 1);
+    // Wireframe sphere shell
+    const coreGeo = new THREE.IcosahedronGeometry(1.06, 1);
     const coreMat = new THREE.MeshBasicMaterial({
       color: 0x111111,
       wireframe: true,
@@ -95,6 +184,35 @@ export default function ScrollScene3D({ accentColor = null }) {
     });
     const coreMesh = new THREE.Mesh(coreGeo, coreMat);
     sculptureGroup.add(coreMesh);
+
+    // Inner HPL-textured sphere wrap
+    const sphereBrandTexture = createSphereBrandTexture(maxAnisotropy);
+    const sphereBrandGeo = new THREE.SphereGeometry(0.98, 40, 28);
+    const sphereBrandMat = new THREE.MeshBasicMaterial({
+      map: sphereBrandTexture,
+      color: 0x111111,
+      transparent: true,
+      opacity: 0.16,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+    const sphereBrandMesh = new THREE.Mesh(sphereBrandGeo, sphereBrandMat);
+    sculptureGroup.add(sphereBrandMesh);
+
+    // Orbiting "HPL · HOSTEL PREMIER LEAGUE" 3D text ring
+    const orbitTextTexture = createOrbitTextTexture(maxAnisotropy);
+    const orbitTextGeo = new THREE.CylinderGeometry(1.52, 1.52, 0.34, 80, 1, true);
+    const orbitTextMat = new THREE.MeshBasicMaterial({
+      map: orbitTextTexture,
+      color: 0x111111,
+      transparent: true,
+      opacity: 0.24,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+    const orbitTextRing = new THREE.Mesh(orbitTextGeo, orbitTextMat);
+    orbitTextRing.rotation.set(0.24, 0, -0.14);
+    sculptureGroup.add(orbitTextRing);
 
     // 3. Minimal floating dust particles
     const particleCount = 56;
@@ -155,7 +273,6 @@ export default function ScrollScene3D({ accentColor = null }) {
     const renderFrame = () => {
       const t = prefersReduced ? 0.5 : (performance.now() - startTime) * 0.001;
 
-      // Smoothly interpolate 3D scene tint between monochrome and active team theme
       const activeHex = accentRef.current;
       if (activeHex) {
         targetFabric.set(activeHex);
@@ -171,15 +288,22 @@ export default function ScrollScene3D({ accentColor = null }) {
       outerRingMat.color.lerp(targetAccent, 0.06);
       innerRingMat.color.lerp(targetAccent, 0.06);
       coreMat.color.lerp(targetAccent, 0.06);
+      sphereBrandMat.color.lerp(targetAccent, 0.06);
+      orbitTextMat.color.lerp(targetAccent, 0.06);
       particleMat.color.lerp(targetParticle, 0.06);
 
-      const targetPlaneOpacity = activeHex ? 0.20 : 0.24;
+      const targetPlaneOpacity = activeHex ? 0.2 : 0.24;
       const targetRingOpacity = activeHex ? 0.22 : 0.14;
       const targetCoreOpacity = activeHex ? 0.15 : 0.09;
+      const targetSphereBrandOpacity = activeHex ? 0.24 : 0.15;
+      const targetOrbitTextOpacity = activeHex ? 0.36 : 0.24;
+
       planeMat.opacity += (targetPlaneOpacity - planeMat.opacity) * 0.06;
       outerRingMat.opacity += (targetRingOpacity - outerRingMat.opacity) * 0.06;
       innerRingMat.opacity += (targetRingOpacity * 0.85 - innerRingMat.opacity) * 0.06;
       coreMat.opacity += (targetCoreOpacity - coreMat.opacity) * 0.06;
+      sphereBrandMat.opacity += (targetSphereBrandOpacity - sphereBrandMat.opacity) * 0.06;
+      orbitTextMat.opacity += (targetOrbitTextOpacity - orbitTextMat.opacity) * 0.06;
 
       scrollCurrent += (scrollTarget - scrollCurrent) * 0.08;
       mouseX += (mouseTargetX - mouseX) * 0.045;
@@ -202,7 +326,7 @@ export default function ScrollScene3D({ accentColor = null }) {
       fabricMesh.rotation.x = -0.78 + scrollCurrent * 0.24 + mouseY * 0.05;
       fabricMesh.position.y = -0.6 + scrollCurrent * 0.9;
 
-      // Scroll-driven sculptural rings & icosahedron
+      // Scroll-driven sculptural rings, HPL sphere & orbiting text ring
       sculptureGroup.position.x = 2.1 - scrollCurrent * 3.8 + mouseX * 0.25;
       sculptureGroup.position.y = 0.25 - scrollCurrent * 0.9 - mouseY * 0.18;
       const groupScale = 1 + Math.sin(scrollCurrent * Math.PI) * 0.24;
@@ -212,8 +336,16 @@ export default function ScrollScene3D({ accentColor = null }) {
       outerRing.rotation.y = 0.3 + scrollCurrent * 1.7 + t * 0.09;
       innerRing.rotation.x = -0.45 - scrollCurrent * 1.8 - t * 0.07;
       innerRing.rotation.y = 0.75 + scrollCurrent * 2.4 + t * 0.11;
+
       coreMesh.rotation.y = -scrollCurrent * 2.6 + t * 0.14;
       coreMesh.rotation.x = scrollCurrent * 1.4 + t * 0.08;
+
+      sphereBrandMesh.rotation.y = coreMesh.rotation.y;
+      sphereBrandMesh.rotation.x = coreMesh.rotation.x * 0.35;
+
+      orbitTextRing.rotation.y = -scrollCurrent * 2.1 - t * 0.18;
+      orbitTextRing.rotation.x = 0.24 + scrollCurrent * 0.45;
+      orbitTextRing.rotation.z = -0.14 + Math.sin(t * 0.4) * 0.04;
 
       particles.rotation.y = t * 0.025 + scrollCurrent * 0.5 + mouseX * 0.05;
       particles.position.y = -scrollCurrent * 1.2;
@@ -273,6 +405,12 @@ export default function ScrollScene3D({ accentColor = null }) {
       innerRingMat.dispose();
       coreGeo.dispose();
       coreMat.dispose();
+      sphereBrandTexture.dispose();
+      sphereBrandGeo.dispose();
+      sphereBrandMat.dispose();
+      orbitTextTexture.dispose();
+      orbitTextGeo.dispose();
+      orbitTextMat.dispose();
       particleGeo.dispose();
       particleMat.dispose();
       renderer.dispose();
