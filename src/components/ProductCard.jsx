@@ -9,7 +9,7 @@ import { useCartStore } from '@/store/cartStore';
  * ProductCard — Minimal editorial garment card with staggered scroll reveal,
  * smooth image zoom, front/back crossfade, elevation lift, and tactile quick-add.
  */
-export default function ProductCard({ product, index = 0, onQuickView }) {
+export default function ProductCard({ product, index = 0, onQuickView, className = '' }) {
   const prefersReduced = useReducedMotion();
   const navigate = useNavigate();
   const addItem = useCartStore((s) => s.addItem);
@@ -51,7 +51,7 @@ export default function ProductCard({ product, index = 0, onQuickView }) {
         ease: [0.16, 1, 0.3, 1],
       }}
       whileHover={prefersReduced ? {} : { y: -5 }}
-      className="group flex flex-col cursor-pointer will-change-transform"
+      className={`group flex flex-col cursor-pointer will-change-transform ${className}`}
       onClick={() => navigate(`/products/${product.slug}`)}
     >
       {/* Image Frame */}

@@ -5,7 +5,7 @@ import { useProducts } from '@/hooks/useProducts';
 import { useTeams } from '@/hooks/useTeams';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { JERSEY_STYLES } from '@/data/mockData';
-import ProductCard from '@/components/ProductCard';
+import CollectionCarousel from '@/components/CollectionCarousel';
 import SectionReveal from '@/components/SectionReveal';
 import MagneticButton from '@/components/MagneticButton';
 import { ParallaxBlock, EditorialHeading } from '@/components/MotionPrimitives';
@@ -225,11 +225,11 @@ export default function Home() {
         </motion.div>
       </section>
 
-      {/* ====== FEATURED COLLECTION GRID ====== */}
+      {/* ====== OFFICIAL COLLECTION — CENTER-FOCUS SLIDESHOW ====== */}
       {featuredProducts.length > 0 && (
-        <section className="py-16 sm:py-24">
+        <section className="py-16 sm:py-24 overflow-hidden">
           <div className="container-hpl">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-8 mb-10 border-b border-[#e5e4df]">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-8 mb-8 border-b border-[#e5e4df]">
               <div>
                 <p className="text-[10px] uppercase tracking-[0.2em] text-[#8a8a84] mb-2">
                   Official Matchday Kits
@@ -249,18 +249,12 @@ export default function Home() {
                 <span>→</span>
               </Link>
             </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-10">
-              {featuredProducts.map((product, i) => (
-                <ProductCard
-                  key={product.id}
-                  product={product}
-                  index={i}
-                  onQuickView={setQuickViewProduct}
-                />
-              ))}
-            </div>
           </div>
+
+          <CollectionCarousel
+            products={featuredProducts}
+            onQuickView={setQuickViewProduct}
+          />
         </section>
       )}
 

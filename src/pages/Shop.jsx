@@ -435,11 +435,11 @@ export default function Shop() {
           )}
         </AnimatePresence>
 
-        {/* Product Grid */}
+        {/* Product Grid — 4-column desktop layout with centered bottom row */}
         {!loading && filteredProducts.length > 0 && (!teamFilter || viewMode === 'grid') && (
           <motion.div
             layout
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-6 gap-y-10"
+            className="flex flex-wrap justify-center gap-x-6 gap-y-10"
           >
             <AnimatePresence mode="popLayout">
               {filteredProducts.map((product, i) => (
@@ -448,6 +448,7 @@ export default function Shop() {
                   product={product}
                   index={i}
                   onQuickView={setQuickViewProduct}
+                  className="w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)] xl:w-[calc(25%-1.125rem)]"
                 />
               ))}
             </AnimatePresence>
