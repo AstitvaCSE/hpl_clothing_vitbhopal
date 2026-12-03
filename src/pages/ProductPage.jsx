@@ -283,7 +283,7 @@ export default function ProductPage() {
                   • <strong className="text-white font-medium">Made to Order:</strong> No refunds, cancellations, or returns once confirmed.
                 </p>
                 <p>
-                  • <strong className="text-white font-medium">Delivery:</strong> Verified and delivered to your VIT Bhopal hostel room in 7–10 days.
+                  • <strong className="text-white font-medium">Estimated Delivery:</strong> 5–7 days to your VIT Bhopal hostel room.
                 </p>
               </div>
             </div>

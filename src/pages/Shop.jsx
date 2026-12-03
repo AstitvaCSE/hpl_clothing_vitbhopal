@@ -268,7 +268,7 @@ export default function Shop() {
               </h1>
             </EditorialHeading>
             <p className="text-sm text-[#52524e] leading-relaxed">
-              Seven houses, three athletic cuts, flat ₹400. Delivered directly to your VIT Bhopal hostel room within 7–10 days.
+              Seven houses, three athletic cuts, flat ₹400. Estimated Delivery: 5–7 days to your VIT Bhopal hostel room.
             </p>
           </div>
         </SectionReveal>

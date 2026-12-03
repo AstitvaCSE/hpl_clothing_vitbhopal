@@ -8,7 +8,65 @@ export const PAYMENT_CONFIG = {
   upiId: 'hplevents1@indianbk',
   qrImageUrl: '/images/payment/upi_qr.jpg',
   jerseyPrice: 400, // ₹400
+  couponPrice: 270, // ₹270 with HPL60
+  gstRate: 0.05, // 5% GST on apparel under ₹1,000
 };
+
+export const VALID_COUPONS = {
+  HPL60: {
+    code: 'HPL60',
+    unitPrice: PAYMENT_CONFIG.couponPrice,
+    gstRate: PAYMENT_CONFIG.gstRate,
+  },
+};
+
+export function normalizeCouponCode(raw = '') {
+  return String(raw).trim().toUpperCase();
+}
+
+export function formatINR(amount) {
+  const num = Number(amount) || 0;
+  const hasDecimals = Math.abs(num % 1) > 0.001;
+  return `₹${num.toLocaleString('en-IN', {
+    minimumFractionDigits: hasDecimals ? 2 : 0,
+    maximumFractionDigits: hasDecimals ? 2 : 0,
+  })}`;
+}
+
+export function calculateOrderPricing({ itemCount = 1, originalSubtotal = null, couponCode = '' }) {
+  const count = Math.max(1, itemCount);
+  const standardSubtotal = originalSubtotal ?? count * PAYMENT_CONFIG.jerseyPrice;
+  const normalized = normalizeCouponCode(couponCode);
+  const coupon = VALID_COUPONS[normalized];
+
+  if (!coupon) {
+    return {
+      couponApplied: false,
+      couponCode: '',
+      unitPrice: PAYMENT_CONFIG.jerseyPrice,
+      baseSubtotal: standardSubtotal,
+      gstRate: 0,
+      gstAmount: 0,
+      finalTotal: standardSubtotal,
+      originalSubtotal: standardSubtotal,
+    };
+  }
+
+  const baseSubtotal = count * coupon.unitPrice;
+  const gstAmount = Number((baseSubtotal * coupon.gstRate).toFixed(2));
+  const finalTotal = Number((baseSubtotal + gstAmount).toFixed(2));
+
+  return {
+    couponApplied: true,
+    couponCode: coupon.code,
+    unitPrice: coupon.unitPrice,
+    baseSubtotal,
+    gstRate: coupon.gstRate,
+    gstAmount,
+    finalTotal,
+    originalSubtotal: standardSubtotal,
+  };
+}
 
 const STORAGE_KEY = 'hpl_orders_v1';
 
@@ -56,6 +114,7 @@ export async function createOrder(orderPayload) {
     status: 'payment_submitted',
     paymentMethod: 'UPI',
     totalAmount: orderPayload.totalAmount || PAYMENT_CONFIG.jerseyPrice,
+    pricing: orderPayload.pricing || null,
     customer: {
       name: orderPayload.buyerName || '',
       email: orderPayload.email || '',
@@ -118,7 +177,7 @@ export async function createOrder(orderPayload) {
           room_no: newOrder.customer.roomNo,
           phone: newOrder.customer.phone,
           email: newOrder.customer.email,
-          total_amount: newOrder.totalAmount * 100, // store in paise
+          total_amount: Math.round(newOrder.totalAmount * 100), // store in paise
           status: 'pending_verification',
         },
       ]);
@@ -138,4 +197,3 @@ export async function createOrder(orderPayload) {
 
   return newOrder;
 }
-

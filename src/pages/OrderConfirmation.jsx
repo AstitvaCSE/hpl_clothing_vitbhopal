@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { getOrderByNumber } from '@/lib/orders';
+import { getOrderByNumber, formatINR } from '@/lib/orders';
 import SectionReveal from '@/components/SectionReveal';
 
 export default function OrderConfirmation() {
@@ -122,7 +122,7 @@ export default function OrderConfirmation() {
                           </p>
                         </div>
                         <span className="font-medium text-sm text-[#111111]">
-                          ₹{item.price * item.qty}
+                          {formatINR(item.price * item.qty)}
                         </span>
                       </div>
                     ))}
@@ -151,9 +151,25 @@ export default function OrderConfirmation() {
                     <span>Phone</span>
                     <span className="text-[#111111]">{order.customer?.phone}</span>
                   </div>
+                  {order.pricing?.couponApplied && (
+                    <>
+                      <div className="flex justify-between text-[#52524e]">
+                        <span>Coupon ({order.pricing.couponCode}) · Base Price</span>
+                        <span className="text-[#111111]">
+                          {formatINR(order.pricing.baseSubtotal)}
+                        </span>
+                      </div>
+                      <div className="flex justify-between text-[#52524e]">
+                        <span>GST (5%)</span>
+                        <span className="text-[#111111]">
+                          {formatINR(order.pricing.gstAmount)}
+                        </span>
+                      </div>
+                    </>
+                  )}
                   <div className="flex justify-between text-[#111111] font-semibold text-sm pt-3 border-t border-[#e5e4df]">
                     <span>Total Paid</span>
-                    <span>₹{order.totalAmount}</span>
+                    <span>{formatINR(order.totalAmount)}</span>
                   </div>
                 </div>
 
@@ -162,7 +178,7 @@ export default function OrderConfirmation() {
                     <strong className="text-[#111111] font-medium">Confirmation:</strong> Updates will be sent to {order.customer?.email} and WhatsApp.
                   </p>
                   <p>
-                    <strong className="text-[#111111] font-medium">Delivery:</strong> Expect delivery within 7–10 days to your hostel room. Custom orders are non-refundable.
+                    <strong className="text-[#111111] font-medium">Estimated Delivery:</strong> 5–7 days to your hostel room. Custom orders are non-refundable.
                   </p>
                 </div>
               </div>

@@ -66,7 +66,7 @@ export default function QuickViewModal({ product, isOpen, onClose, onProceedToPa
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.97, y: 14 }}
           transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-          className="relative z-10 w-full max-w-lg md:max-w-3xl lg:max-w-4xl bg-[#faf9f6] border border-[#e5e4df] shadow-2xl flex flex-col max-h-[92vh] overflow-hidden my-auto"
+          className="relative z-10 w-full max-w-lg md:max-w-3xl lg:max-w-4xl bg-[#faf9f6] text-[#111111] border border-[#e5e4df] shadow-2xl flex flex-col max-h-[92vh] overflow-hidden my-auto"
         >
           {/* Header */}
           <div className="flex items-center justify-between px-5 sm:px-7 py-4 border-b border-[#e5e4df] bg-white">
@@ -221,7 +221,7 @@ export default function QuickViewModal({ product, isOpen, onClose, onProceedToPa
                     <strong className="text-[#111111] font-medium">Made to Order:</strong> No returns or cancellations once submitted.
                   </p>
                   <p>
-                    <strong className="text-[#111111] font-medium">Hostel Delivery:</strong> Verified & delivered within 7–10 days to your VIT Bhopal room.
+                    <strong className="text-[#111111] font-medium">Estimated Delivery:</strong> 5–7 days to your VIT Bhopal room.
                   </p>
                 </div>
               </div>

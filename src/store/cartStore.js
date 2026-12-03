@@ -1,20 +1,33 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { JERSEY_STYLES } from '@/data/mockData';
+import { VALID_COUPONS, normalizeCouponCode } from '@/lib/orders';
 
 /**
  * Persisted Zustand cart store for HPL Clothing.
- * Supports multiple team jerseys, cuts, and sizes.
+ * Supports multiple team jerseys, cuts, sizes, and promo codes.
  */
 export const useCartStore = create(
   persist(
     (set) => ({
       items: [],
       isOpen: false,
+      couponCode: '',
 
       openCart: () => set({ isOpen: true }),
       closeCart: () => set({ isOpen: false }),
       toggleCart: () => set((state) => ({ isOpen: !state.isOpen })),
+
+      applyCoupon: (rawCode) => {
+        const normalized = normalizeCouponCode(rawCode);
+        if (VALID_COUPONS[normalized]) {
+          set({ couponCode: normalized });
+          return { ok: true, code: normalized };
+        }
+        return { ok: false };
+      },
+
+      removeCoupon: () => set({ couponCode: '' }),
 
       addItem: (product, styleObj = JERSEY_STYLES[0], size = 'L', qty = 1, openDrawer = true) => {
         if (!product) return;
@@ -78,11 +91,11 @@ export const useCartStore = create(
           };
         }),
 
-      clearCart: () => set({ items: [] }),
+      clearCart: () => set({ items: [], couponCode: '' }),
     }),
     {
       name: 'hpl-clothing-bag-v1',
-      partialize: (state) => ({ items: state.items }),
+      partialize: (state) => ({ items: state.items, couponCode: state.couponCode }),
     }
   )
 );
