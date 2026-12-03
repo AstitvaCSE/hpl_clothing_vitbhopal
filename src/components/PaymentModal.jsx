@@ -7,6 +7,7 @@ import {
   calculateOrderPricing,
   createOrder,
   formatINR,
+  getEstimatedDeliveryRange,
   normalizeCouponCode,
 } from '@/lib/orders';
 import { useCartStore } from '@/store/cartStore';
@@ -504,7 +505,7 @@ export default function PaymentModal({
                     Terms & Delivery Policy
                   </p>
                   <p>• <strong className="text-[#111111] font-medium">No Refund & Return:</strong> Custom-printed jerseys cannot be refunded, cancelled, or returned.</p>
-                  <p>• <strong className="text-[#111111] font-medium">Estimated Delivery:</strong> 5–7 days to verify payment and deliver to your hostel room.</p>
+                  <p>• <strong className="text-[#111111] font-medium">Estimated Delivery:</strong> {getEstimatedDeliveryRange()} to verify payment and deliver to your hostel room.</p>
                 </div>
 
                 <div className="pt-2">
@@ -677,7 +678,7 @@ export default function PaymentModal({
                       </p>
                       <ul className="space-y-1 text-[#52524e] text-[11px] leading-relaxed">
                         <li>• <strong className="text-[#111111] font-medium">No Refund & Return:</strong> Custom made to order; no cancellations once submitted.</li>
-                        <li>• <strong className="text-[#111111] font-medium">Estimated Delivery:</strong> 5–7 days for UPI verification and hostel delivery.</li>
+                        <li>• <strong className="text-[#111111] font-medium">Estimated Delivery:</strong> {getEstimatedDeliveryRange()} for UPI verification and hostel delivery.</li>
                       </ul>
 
                       <label className="flex items-start gap-2.5 pt-2.5 border-t border-[#e5e4df] cursor-pointer select-none">

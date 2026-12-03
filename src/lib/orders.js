@@ -24,6 +24,22 @@ export function normalizeCouponCode(raw = '') {
   return String(raw).trim().toUpperCase();
 }
 
+export function getEstimatedDeliveryRange(baseDate = new Date()) {
+  const startBase = baseDate ? new Date(baseDate) : new Date();
+  const minDate = new Date(startBase);
+  minDate.setDate(minDate.getDate() + 5);
+  const maxDate = new Date(startBase);
+  maxDate.setDate(maxDate.getDate() + 7);
+
+  const fmt = (d) =>
+    d.toLocaleDateString('en-IN', {
+      month: 'short',
+      day: 'numeric',
+    });
+
+  return `5–7 days (${fmt(minDate)} – ${fmt(maxDate)})`;
+}
+
 export function formatINR(amount) {
   const num = Number(amount) || 0;
   const hasDecimals = Math.abs(num % 1) > 0.001;

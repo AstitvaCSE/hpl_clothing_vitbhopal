@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { getOrderByNumber, formatINR } from '@/lib/orders';
+import { getOrderByNumber, formatINR, getEstimatedDeliveryRange } from '@/lib/orders';
 import SectionReveal from '@/components/SectionReveal';
 
 export default function OrderConfirmation() {
@@ -178,7 +178,8 @@ export default function OrderConfirmation() {
                     <strong className="text-[#111111] font-medium">Confirmation:</strong> Updates will be sent to {order.customer?.email} and WhatsApp.
                   </p>
                   <p>
-                    <strong className="text-[#111111] font-medium">Estimated Delivery:</strong> 5–7 days to your hostel room. Custom orders are non-refundable.
+                    <strong className="text-[#111111] font-medium">Estimated Delivery:</strong>{' '}
+                    {getEstimatedDeliveryRange(order.createdAt)} to your hostel room. Custom orders are non-refundable.
                   </p>
                 </div>
               </div>

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { JERSEY_STYLES, formatPrice } from '@/data/mockData';
 import { useCartStore } from '@/store/cartStore';
+import { getEstimatedDeliveryRange } from '@/lib/orders';
 import { useTransitionStore } from '@/store/transitionStore';
 import JerseyStylePicker from './JerseyStylePicker';
 import SizePicker from './SizePicker';
@@ -221,7 +222,7 @@ export default function QuickViewModal({ product, isOpen, onClose, onProceedToPa
                     <strong className="text-[#111111] font-medium">Made to Order:</strong> No returns or cancellations once submitted.
                   </p>
                   <p>
-                    <strong className="text-[#111111] font-medium">Estimated Delivery:</strong> 5–7 days to your VIT Bhopal room.
+                    <strong className="text-[#111111] font-medium">Estimated Delivery:</strong> {getEstimatedDeliveryRange()} to your VIT Bhopal room.
                   </p>
                 </div>
               </div>

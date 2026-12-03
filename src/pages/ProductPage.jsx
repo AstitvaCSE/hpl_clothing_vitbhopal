@@ -1,11 +1,15 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useProduct } from '@/hooks/useProduct';
 import { useProducts } from '@/hooks/useProducts';
 import { formatPrice, JERSEY_STYLES } from '@/data/mockData';
 import { getTeamAmbientTheme, getTeamAmbientThemeByProductSlug } from '@/lib/teamThemes';
+import { getEstimatedDeliveryRange } from '@/lib/orders';
+import { playMascotSound, stopMascotSound } from '@/lib/mascotAudio';
 import { useCartStore } from '@/store/cartStore';
+import { useSoundStore } from '@/store/soundStore';
+import { useTransitionStore } from '@/store/transitionStore';
 import ImageGallery from '@/components/ImageGallery';
 import SizePicker from '@/components/SizePicker';
 import JerseyStylePicker from '@/components/JerseyStylePicker';
@@ -34,6 +38,19 @@ export default function ProductPage() {
 
   const { products: allProducts } = useProducts();
   const otherProducts = allProducts.filter((p) => p.slug !== slug).slice(0, 4);
+
+  useEffect(() => {
+    if (!product?.team?.slug) return undefined;
+    // Play on direct entry if user didn't already trigger the transition roar from a card click
+    if (!useTransitionStore.getState().activeTransition && useSoundStore.getState().soundEnabled) {
+      playMascotSound(product.team.slug, true);
+    }
+    return () => {
+      if (!useTransitionStore.getState().activeTransition) {
+        stopMascotSound();
+      }
+    };
+  }, [product?.team?.slug, slug]);
 
   if (loading) {
     return (
@@ -283,7 +300,7 @@ export default function ProductPage() {
                   • <strong className="text-white font-medium">Made to Order:</strong> No refunds, cancellations, or returns once confirmed.
                 </p>
                 <p>
-                  • <strong className="text-white font-medium">Estimated Delivery:</strong> 5–7 days to your VIT Bhopal hostel room.
+                  • <strong className="text-white font-medium">Estimated Delivery:</strong> {getEstimatedDeliveryRange()} to your VIT Bhopal hostel room.
                 </p>
               </div>
             </div>

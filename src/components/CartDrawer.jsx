@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useCartStore } from '@/store/cartStore';
 import { formatPrice } from '@/data/mockData';
-import { calculateOrderPricing, formatINR } from '@/lib/orders';
+import { calculateOrderPricing, formatINR, getEstimatedDeliveryRange } from '@/lib/orders';
 import PaymentModal from './PaymentModal';
 import MagneticButton from './MagneticButton';
 import CouponBox from './CouponBox';
@@ -272,7 +272,7 @@ export default function CartDrawer() {
                   </div>
 
                   <p className="text-[11px] text-[#8a8a84] leading-relaxed">
-                    Made to order · Estimated Delivery: 5–7 days to your VIT Bhopal hostel room · Direct UPI verification.
+                    Made to order · Estimated Delivery: {getEstimatedDeliveryRange()} to your VIT Bhopal hostel room · Direct UPI verification.
                   </p>
 
                   <div className="space-y-2">
