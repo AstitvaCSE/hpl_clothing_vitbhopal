@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { JERSEY_STYLES, formatPrice } from '@/data/mockData';
+import { DEFAULT_JERSEY_STYLE, DEFAULT_JERSEY_STYLE_ID, JERSEY_STYLES, formatPrice } from '@/data/mockData';
 import { useCartStore } from '@/store/cartStore';
 import { getEstimatedDeliveryRange } from '@/lib/orders';
 import { useTransitionStore } from '@/store/transitionStore';
@@ -15,13 +15,14 @@ export default function QuickViewModal({ product, isOpen, onClose, onProceedToPa
   const addItem = useCartStore((s) => s.addItem);
   const triggerTransition = useTransitionStore((s) => s.triggerTransition);
 
-  const [selectedStyleId, setSelectedStyleId] = useState('cricket');
+  const [selectedStyleId, setSelectedStyleId] = useState(DEFAULT_JERSEY_STYLE_ID);
   const [selectedSize, setSelectedSize] = useState('L');
   const [selectedSide, setSelectedSide] = useState('front');
 
   useEffect(() => {
     if (!isOpen) return;
     setSelectedSide('front');
+    setSelectedStyleId(DEFAULT_JERSEY_STYLE_ID);
     const handleKey = (e) => {
       if (e.key === 'Escape') onClose?.();
     };
@@ -36,7 +37,9 @@ export default function QuickViewModal({ product, isOpen, onClose, onProceedToPa
   const frontImage = product.images?.[0]?.url;
   const backImage = product.images?.[1]?.url;
   const currentImage = selectedSide === 'back' && backImage ? backImage : frontImage;
-  const selectedStyleObj = JERSEY_STYLES.find((s) => s.id === selectedStyleId) || JERSEY_STYLES[0];
+  const selectedStyleObj =
+    JERSEY_STYLES.find((s) => s.id === selectedStyleId && s.available !== false) ||
+    DEFAULT_JERSEY_STYLE;
 
   const handleAddToBag = () => {
     addItem(product, selectedStyleObj, selectedSize, 1, true);

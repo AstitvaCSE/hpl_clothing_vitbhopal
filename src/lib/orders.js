@@ -1,4 +1,5 @@
 import { supabase, isSupabaseConfigured } from './supabase';
+import { DEFAULT_JERSEY_STYLE } from '@/data/mockData';
 
 export const PAYMENT_CONFIG = {
   accountHolder: 'Hostel Events',
@@ -7,15 +8,17 @@ export const PAYMENT_CONFIG = {
   ifscCode: 'IDIB000V143',
   upiId: 'hplevents1@indianbk',
   qrImageUrl: '/images/payment/upi_qr.jpg',
-  jerseyPrice: 400, // ₹400
-  couponPrice: 270, // ₹270 with HPL60
+  jerseyPrice: 450, // ₹450
+  couponFinalPrice: 299, // ₹299 per jersey including 5% GST with HPL60
+  couponBasePrice: Number((299 / 1.05).toFixed(2)), // ₹284.76 pre-GST
   gstRate: 0.05, // 5% GST on apparel under ₹1,000
 };
 
 export const VALID_COUPONS = {
   HPL60: {
     code: 'HPL60',
-    unitPrice: PAYMENT_CONFIG.couponPrice,
+    finalUnitPrice: PAYMENT_CONFIG.couponFinalPrice,
+    unitPrice: PAYMENT_CONFIG.couponBasePrice,
     gstRate: PAYMENT_CONFIG.gstRate,
   },
 };
@@ -68,14 +71,15 @@ export function calculateOrderPricing({ itemCount = 1, originalSubtotal = null, 
     };
   }
 
-  const baseSubtotal = count * coupon.unitPrice;
-  const gstAmount = Number((baseSubtotal * coupon.gstRate).toFixed(2));
-  const finalTotal = Number((baseSubtotal + gstAmount).toFixed(2));
+  const finalTotal = Number((count * coupon.finalUnitPrice).toFixed(2));
+  const baseSubtotal = Number((finalTotal / (1 + coupon.gstRate)).toFixed(2));
+  const gstAmount = Number((finalTotal - baseSubtotal).toFixed(2));
 
   return {
     couponApplied: true,
     couponCode: coupon.code,
     unitPrice: coupon.unitPrice,
+    finalUnitPrice: coupon.finalUnitPrice,
     baseSubtotal,
     gstRate: coupon.gstRate,
     gstAmount,
@@ -143,7 +147,7 @@ export async function createOrder(orderPayload) {
       {
         productName: orderPayload.productName || 'HPL Jersey',
         teamName: orderPayload.teamName || 'HPL',
-        style: orderPayload.style || 'Cricket Jersey (Collar)',
+        style: orderPayload.style || DEFAULT_JERSEY_STYLE.name,
         size: orderPayload.size || 'L',
         price: orderPayload.price || PAYMENT_CONFIG.jerseyPrice,
         qty: orderPayload.qty || 1,

@@ -63,7 +63,7 @@ export default function PaymentModal({
     ? cartItems.reduce((sum, item) => sum + item.qty, 0)
     : 1;
   const originalSubtotal = isCartCheckout
-    ? cartItems.reduce((sum, item) => sum + ((item.pricePaise || 40000) / 100) * item.qty, 0)
+    ? cartItems.reduce((sum, item) => sum + ((item.pricePaise || 45000) / 100) * item.qty, 0)
     : PAYMENT_CONFIG.jerseyPrice;
 
   const pricing = calculateOrderPricing({
@@ -193,7 +193,7 @@ export default function PaymentModal({
     setErrorMsg('');
 
     try {
-      const styleName = selectedStyle?.name || 'Standard';
+      const styleName = selectedStyle?.name || 'Round-Neck Jersey';
       const resolvedUnitPrice = pricing.couponApplied
         ? pricing.unitPrice
         : PAYMENT_CONFIG.jerseyPrice;
@@ -206,7 +206,7 @@ export default function PaymentModal({
             size: item.size,
             price: pricing.couponApplied
               ? pricing.unitPrice
-              : (item.pricePaise || 40000) / 100,
+              : (item.pricePaise || 45000) / 100,
             qty: item.qty,
           }))
         : undefined;
@@ -472,9 +472,14 @@ export default function PaymentModal({
                     {pricing.couponApplied ? (
                       <>
                         <div className="flex justify-between text-[#52524e]">
-                          <span>Base Price (₹270 × {itemCount})</span>
-                          <span className="text-[#111111] font-medium">
-                            {formatINR(pricing.baseSubtotal)}
+                          <span>Discounted Base Price ({itemCount} {itemCount > 1 ? 'jerseys' : 'jersey'})</span>
+                          <span className="flex items-center gap-2">
+                            <span className="line-through text-[#8a8a84]">
+                              {formatINR(pricing.originalSubtotal)}
+                            </span>
+                            <span className="text-[#111111] font-medium">
+                              {formatINR(pricing.baseSubtotal)}
+                            </span>
                           </span>
                         </div>
                         <div className="flex justify-between text-[#52524e]">

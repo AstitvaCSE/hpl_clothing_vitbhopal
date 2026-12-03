@@ -1,7 +1,9 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { JERSEY_STYLES } from '@/data/mockData';
-import { VALID_COUPONS, normalizeCouponCode } from '@/lib/orders';
+import { DEFAULT_JERSEY_STYLE, JERSEY_STYLES } from '@/data/mockData';
+import { PAYMENT_CONFIG, VALID_COUPONS, normalizeCouponCode } from '@/lib/orders';
+
+const CURRENT_PRICE_PAISE = PAYMENT_CONFIG.jerseyPrice * 100;
 
 /**
  * Persisted Zustand cart store for HPL Clothing.
@@ -29,9 +31,12 @@ export const useCartStore = create(
 
       removeCoupon: () => set({ couponCode: '' }),
 
-      addItem: (product, styleObj = JERSEY_STYLES[0], size = 'L', qty = 1, openDrawer = true) => {
+      addItem: (product, styleObj = DEFAULT_JERSEY_STYLE, size = 'L', qty = 1, openDrawer = true) => {
         if (!product) return;
-        const resolvedStyle = styleObj || JERSEY_STYLES[0];
+        const candidate = styleObj || DEFAULT_JERSEY_STYLE;
+        const resolvedStyle =
+          JERSEY_STYLES.find((s) => s.id === candidate.id && s.available !== false) ||
+          DEFAULT_JERSEY_STYLE;
         const resolvedSize = size || 'L';
         const key = `${product.id}__${resolvedStyle.id}__${resolvedSize}`;
         const image =
@@ -66,7 +71,7 @@ export const useCartStore = create(
                 styleName: resolvedStyle.name,
                 styleShortName: resolvedStyle.shortName || resolvedStyle.name,
                 size: resolvedSize,
-                pricePaise: product.price || 40000,
+                pricePaise: CURRENT_PRICE_PAISE,
                 qty,
               },
             ],
@@ -96,6 +101,14 @@ export const useCartStore = create(
     {
       name: 'hpl-clothing-bag-v1',
       partialize: (state) => ({ items: state.items, couponCode: state.couponCode }),
+      onRehydrateStorage: () => (state) => {
+        if (state?.items?.length) {
+          state.items = state.items.map((item) => ({
+            ...item,
+            pricePaise: CURRENT_PRICE_PAISE,
+          }));
+        }
+      },
     }
   )
 );

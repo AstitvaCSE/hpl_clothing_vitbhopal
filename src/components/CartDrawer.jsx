@@ -26,7 +26,7 @@ export default function CartDrawer() {
 
   const totalCount = items.reduce((sum, item) => sum + item.qty, 0);
   const originalSubtotal = items.reduce(
-    (sum, item) => sum + ((item.pricePaise || 40000) / 100) * item.qty,
+    (sum, item) => sum + ((item.pricePaise || 45000) / 100) * item.qty,
     0
   );
 
@@ -242,7 +242,7 @@ export default function CartDrawer() {
                     {pricing.couponApplied ? (
                       <>
                         <div className="flex items-center justify-between text-xs text-[#52524e]">
-                          <span>Base Price (₹270 × {totalCount})</span>
+                          <span>Discounted Base Price ({totalCount} {totalCount > 1 ? 'jerseys' : 'jersey'})</span>
                           <span className="flex items-center gap-2">
                             <span className="line-through text-[#8a8a84]">
                               {formatINR(pricing.originalSubtotal)}

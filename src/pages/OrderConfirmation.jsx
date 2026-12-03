@@ -22,7 +22,7 @@ export default function OrderConfirmation() {
     order?.items?.map((i) => `${i.productName} (${i.style}, Size ${i.size})`).join(', ') ||
     'Official HPL Jersey';
   const whatsappText = encodeURIComponent(
-    `🏆 Just ordered my HPL Official Jersey!\n\nOrder #${orderNumber}\nItem: ${itemSummary}\nAmount: ₹${order?.totalAmount || 400}\n\nCheck out HPL Clothing: ${window.location.origin}/shop`
+    `🏆 Just ordered my HPL Official Jersey!\n\nOrder #${orderNumber}\nItem: ${itemSummary}\nAmount: ₹${order?.totalAmount || 450}\n\nCheck out HPL Clothing: ${window.location.origin}/shop`
   );
   const whatsappUrl = `https://wa.me/?text=${whatsappText}`;
 
